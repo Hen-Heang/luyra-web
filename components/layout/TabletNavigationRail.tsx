@@ -30,7 +30,7 @@ export function TabletNavigationRail({ pathname, className }: { pathname: string
           aria-label="Luyra home"
           className="flex size-11 items-center justify-center rounded-lg bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Image src="/luyra-mark-v2.png" alt="" width={44} height={44} className="size-7" priority />
+          <Image src="/luyra-mark-v2.png" alt="" width={44} height={44} className="size-10 rounded-lg" priority />
         </Link>
       </div>
 

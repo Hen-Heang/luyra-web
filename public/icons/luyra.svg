@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Luyra</title>
+  <rect width="512" height="512" fill="#18181b"/>
+  <g fill="#fafafa">
+    <path d="M163 86h40a52 52 0 0 1 52 52v58l-92 44Z"/>
+    <path d="M163 332l92-44v32a22 22 0 0 0 22 22h104a16 16 0 0 1 16 16v68H207a44 44 0 0 1-44-44Z"/>
+  </g>
+  <path fill="#10c68a" d="M115 360v-58c0-44 157-77 252-172v66c-73 80-207 106-252 164Z"/>
+</svg>
