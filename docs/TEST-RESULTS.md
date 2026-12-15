@@ -6,7 +6,7 @@ Run locally on 2026-12-15 (Windows, Node 26). All data in tests is synthetic.
 | --- | --- | --- | --- |
 | Lint | `npm run lint` | pass | **pass**, 0 warnings |
 | Types | `npx tsc --noEmit` | pass (after a build generates route types) | **pass** |
-| Unit tests | `npx vitest run` | 12 files, 130 tests | **23 files, 197 tests, all passed** |
+| Unit tests | `npx vitest run` | 12 files, 130 tests | **25 files, 203 tests, all passed** |
 | Build | `npm run build` | 55 pages | **pass**, 56 pages (adds `/api/v1/finance/summary`) |
 
 ## Regression coverage added
@@ -25,12 +25,35 @@ Run locally on 2026-12-15 (Windows, Node 26). All data in tests is synthetic.
 | Failed API requests | `route.test.ts`, `finance-summary-service.test.ts` | DB failure → 500 with no leaked detail |
 | Navigation | `lib/navigation.test.ts` | Exactly one destination lit per route; Settings in no tab |
 
+## Browser check at target widths (2026-12-15)
+
+Method: a temporary, uncommitted dev-only page rendered the real app shell
+with Home, Budget and Subscriptions on a query cache seeded with **synthetic
+data** (long category names, a USD entry, an over-budget category). API calls
+were stubbed to fail, so failure states were exercised too. Measured in a
+headless browser at 320, 375, 390, 428, 768, 1024 and 1440 px.
+
+| Check | Result |
+| --- | --- |
+| Horizontal page scroll | none, 21/21 screen × width combinations |
+| Elements clipped past the viewport | 0 after fixes |
+| Navigation labels cut off | 0 after fixes |
+| Add sheet at 320 px | amount first; recent categories first; most-used payment method and today preselected |
+
+Fixed as a result:
+
+- A long category name in Home's Spending list (and Analytics' distribution)
+  overflowed and was clipped at 320 px instead of truncating.
+- "Transactions" doesn't fit a phone tab or the 80 px tablet rail; both use
+  the short label "Activity" (full name in the sidebar, page title, tooltip
+  and accessible name).
+- The service worker was registered in development and served stale
+  `/_next/static` chunks cache-first, so local edits didn't show up. It now
+  registers in production only and removes a leftover worker in development.
+
 ## Not tested here (manual or later)
 
-- **Responsive layouts at 320/375/390/428/768/1024/1440 px** were not checked
-  in a browser: the app needs a signed-in session against real data, and no
-  synthetic database is set up. Layout changes use the existing wrapping and
-  truncation patterns; verify manually (see the checklist in the final report)
-  or add Playwright with a seeded test database.
+- Transactions and Reports (Trends, Monthly review) screens were not in the
+  browser check.
 - Component rendering (no React Testing Library in the project).
 - Database constraints (unique indexes, FKs) — need a disposable database.

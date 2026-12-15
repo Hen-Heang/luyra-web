@@ -109,6 +109,9 @@ export function NavIconRow({
 }) {
   const Icon = item.icon;
   const name = label ?? item.label;
+  // The rail is 80px wide: use the compact label there ("Activity"), keep
+  // the full name for the tooltip and accessible name.
+  const micro = item.shortLabel ?? name;
 
   if (item.soon) {
     return (
@@ -123,7 +126,7 @@ export function NavIconRow({
             )}
           >
             <Icon size={20} strokeWidth={2} className="shrink-0" />
-            {showLabel && <span className="max-w-full truncate px-1 text-xs leading-none">{name}</span>}
+            {showLabel && <span className="max-w-full truncate px-1 text-xs leading-none">{micro}</span>}
           </div>
         </TooltipTrigger>
         <TooltipContent side="right">{name} · Soon</TooltipContent>
@@ -149,7 +152,7 @@ export function NavIconRow({
           <Icon size={20} strokeWidth={active ? 2.4 : 2} className={cn("shrink-0", item.color, !active && "opacity-70")} />
           {showLabel && (
             <span className={cn("max-w-full truncate px-1 text-xs leading-none", active && "font-semibold")}>
-              {name}
+              {micro}
             </span>
           )}
         </Link>

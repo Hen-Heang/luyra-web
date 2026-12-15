@@ -522,7 +522,7 @@ function CategorySpending({ categories, budgets, totalExpense }: { categories: C
                 <CategoryIcon icon={category.categoryIcon} color={category.categoryColor} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col items-start gap-1 xs:flex-row xs:justify-between xs:gap-4">
-                    <div className="min-w-0">
+                    <div className="w-full min-w-0 xs:w-auto">
                       <p className="truncate text-sm font-semibold">{category.categoryName}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{share.toFixed(0)}% of expenses{budget ? ` · ${budget.usagePct}% of budget` : " · No category budget"}</p>
                     </div>
