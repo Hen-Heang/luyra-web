@@ -7,10 +7,12 @@ import { getActiveNavItem, isDetailRoute } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { useMobileHeaderTitleValue } from "./mobile-header-title";
+import { ProfileMenu } from "./ProfileMenu";
 
 /**
  * Contextual mobile header. Root pages get just a title; detail pages get
- * `Back | Title`.
+ * `Back | Title`. The profile menu on the right holds Settings, Account,
+ * theme and sign out — they are not in the bottom bar.
  */
 export function MobileHeader({ pathname, className }: { pathname: string; className?: string }) {
   const router = useRouter();
@@ -36,6 +38,8 @@ export function MobileHeader({ pathname, className }: { pathname: string; classN
       <h1 className={`min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight text-foreground ${detail ? "" : "pl-2"}`}>
         {title}
       </h1>
+
+      <ProfileMenu compact align="end" side="bottom" />
     </header>
   );
 }

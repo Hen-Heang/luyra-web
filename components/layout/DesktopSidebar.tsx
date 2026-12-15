@@ -6,7 +6,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { NavIconRow, NavRow } from "@/components/layout/NavItem";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { accountItem, financeItem, getActiveNavItem, primaryNavItems } from "@/lib/navigation";
+import { financeItem, getActivePrimaryItem, isNavigationItemActive, primaryNavItems, settingsItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { ProfileMenu } from "./ProfileMenu";
@@ -25,7 +25,7 @@ export function DesktopSidebar({
   onToggleCollapsed: () => void;
   className?: string;
 }) {
-  const activeItem = getActiveNavItem(pathname);
+  const activeItem = getActivePrimaryItem(pathname);
 
   return (
     <aside
@@ -83,9 +83,9 @@ export function DesktopSidebar({
       {/* Account + profile menu */}
       <div className="space-y-1 border-t border-border px-3 py-3">
         {collapsed ? (
-          <NavIconRow item={accountItem} active={activeItem?.id === accountItem.id} />
+          <NavIconRow item={settingsItem} active={isNavigationItemActive({ pathname, item: settingsItem })} />
         ) : (
-          <NavRow item={accountItem} active={activeItem?.id === accountItem.id} />
+          <NavRow item={settingsItem} active={isNavigationItemActive({ pathname, item: settingsItem })} />
         )}
         <ProfileMenu collapsed={collapsed} />
       </div>

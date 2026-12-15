@@ -42,7 +42,7 @@
   --mobile-nav-gap: 0.5rem;
   --mobile-nav-height: 4.25rem;
   --mobile-nav-inset: calc(env(safe-area-inset-bottom) + var(--mobile-nav-gap) + var(--mobile-nav-height));
-  --mobile-content-inset: calc(var(--mobile-nav-inset) + 3.75rem);
+  --mobile-content-inset: calc(var(--mobile-nav-inset) + 1.25rem);
   /* Fixed-order categorical palette for multi-series Finance charts (e.g. payment
      method breakdown) — validated for adjacent-pair colorblind safety, never
      reassigned by rank or filter state. See dataviz skill reference palette. */

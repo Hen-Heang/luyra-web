@@ -23,6 +23,8 @@ export type NavItem = {
   color?: string;
   /** Nav destination exists in the model but has no route/UI yet. */
   soon?: boolean;
+  /** Other routes this destination owns (its section tabs), so it stays lit on them. */
+  matches?: string[];
 };
 
 export const financeItem: NavItem = {
@@ -44,36 +46,57 @@ export const accountItem: NavItem = {
 /** Luyra feature navigation. Desktop and tablet render this in the app shell;
  * mobile renders the same destinations as a compact tab strip. */
 export const financeNavItems: NavItem[] = [
-  { id: "finance-overview", href: "/finance", label: "Overview", icon: LayoutDashboard, color: "text-sky-500" },
+  { id: "finance-overview", href: "/finance", label: "Home", icon: LayoutDashboard, color: "text-sky-500" },
   { id: "finance-transactions", href: "/finance/transactions", label: "Transactions", shortLabel: "Activity", icon: Receipt, color: "text-teal-500" },
-  { id: "finance-budgets", href: "/finance/budgets", label: "Budgets", icon: Wallet, color: "text-orange-500" },
+  { id: "finance-budgets", href: "/finance/budgets", label: "Budget", icon: Wallet, color: "text-orange-500" },
   { id: "finance-savings", href: "/finance/savings", label: "Savings", icon: PiggyBank, color: "text-amber-500" },
-  { id: "finance-analytics", href: "/finance/analytics", label: "Analytics", icon: BarChart3, color: "text-fuchsia-500" },
-  { id: "finance-review", href: "/finance/review", label: "Review", icon: ClipboardCheck, color: "text-indigo-500" },
+  { id: "finance-analytics", href: "/finance/analytics", label: "Reports", icon: BarChart3, color: "text-fuchsia-500" },
+  { id: "finance-review", href: "/finance/review", label: "Monthly review", icon: ClipboardCheck, color: "text-indigo-500" },
   { id: "finance-subscriptions", href: "/finance/subscriptions", label: "Subscriptions", icon: Repeat, color: "text-violet-500" },
   { id: "finance-settings", href: "/finance/settings", label: "Settings", icon: Settings, color: "text-zinc-500" },
 ];
 
-/** Luyra is the active product. Its features are the primary app destinations. */
-export const primaryNavItems: NavItem[] = financeNavItems;
+/**
+ * The four destinations of the v2 shell (Home, Transactions, Budget, Reports).
+ * Savings lives under Budget and Review/Subscriptions under Reports, reached
+ * through section tabs; Settings and Account live in the profile menu. On
+ * mobile an "Add" action sits in the middle of the bar.
+ */
+export const homeItem: NavItem = financeNavItems[0];
+export const budgetItem: NavItem = { ...financeNavItems[2], matches: ["/finance/savings"] };
+export const reportsItem: NavItem = {
+  ...financeNavItems[4],
+  matches: ["/finance/review", "/finance/subscriptions"],
+};
+export const settingsItem: NavItem = financeNavItems[7];
 
-export const allNavItems: NavItem[] = [...primaryNavItems, accountItem];
+export const primaryNavItems: NavItem[] = [homeItem, financeNavItems[1], budgetItem, reportsItem];
 
-/** Mobile bottom bar: four core money-flow destinations plus More.
- * The shorter set preserves readable labels and touch targets on narrow phones. */
-export const bottomTabs: NavItem[] = [
-  financeNavItems[0], // Overview
-  financeNavItems[1], // Transactions
-  financeNavItems[2], // Budgets
-  financeNavItems[3], // Savings
-];
+/** Every titled route — used for header titles and the back button. */
+export const allNavItems: NavItem[] = [...financeNavItems, accountItem];
 
-export const moreItems: NavItem[] = [
-  financeNavItems[4], // Analytics
-  financeNavItems[5], // Review
-  financeNavItems[6], // Subscriptions
-  financeNavItems[7], // Settings
-  accountItem,
+/** Mobile bottom bar: Home, Transactions, [Add], Budget, Reports. */
+export const bottomTabs: NavItem[] = primaryNavItems;
+/** Where the Add action sits among the bottom tabs. */
+export const BOTTOM_ADD_SLOT = 2;
+
+/** Sub-navigation shown at the top of a section that owns several routes. */
+export const sectionTabs: { owner: NavItem; tabs: { href: string; label: string }[] }[] = [
+  {
+    owner: budgetItem,
+    tabs: [
+      { href: "/finance/budgets", label: "Budget" },
+      { href: "/finance/savings", label: "Savings" },
+    ],
+  },
+  {
+    owner: reportsItem,
+    tabs: [
+      { href: "/finance/analytics", label: "Trends" },
+      { href: "/finance/review", label: "Monthly review" },
+      { href: "/finance/subscriptions", label: "Subscriptions" },
+    ],
+  },
 ];
 
 export function linkPath(href: string): string {
@@ -101,20 +124,33 @@ export function getActiveNavItem(pathname: string): NavItem | undefined {
     .sort((a, b) => linkPath(b.href).length - linkPath(a.href).length)[0];
 }
 
-export function getActiveBottomTabIndex(pathname: string): number {
-  // Resolve against every destination, not just the four tabs: Overview's
-  // `/finance` prefix-matches every nested finance route, so matching within
-  // `bottomTabs` alone would keep Overview lit on Budgets and Savings, and
-  // light it a second time alongside "More" on Analytics or Settings.
-  const activeItem = getActiveNavItem(pathname);
-  if (!activeItem) return -1;
-
-  return bottomTabs.findIndex((item) => item.id === activeItem.id);
+function ownsPath(item: NavItem, path: string): boolean {
+  return linkPath(item.href) === path || (item.matches ?? []).includes(path);
 }
 
-/** Whether the current route lives behind the bottom bar's "More" slot. */
-export function isMoreSectionActive(pathname: string): boolean {
-  return moreItems.some((item) => isNavigationItemActive({ pathname, item }));
+/**
+ * The primary destination for a route: the most specific titled route, mapped
+ * to the section that owns it (Savings → Budget, Review → Reports). Settings
+ * and Account belong to none, so nothing in the bar lights up there.
+ */
+export function getActivePrimaryItem(pathname: string): NavItem | undefined {
+  // Resolve against every route first: `/finance` prefix-matches every nested
+  // finance route, so matching the four items directly would keep Home lit.
+  const active = getActiveNavItem(pathname);
+  if (!active) return undefined;
+  const path = linkPath(active.href);
+  return primaryNavItems.find((item) => ownsPath(item, path));
+}
+
+export function getActiveBottomTabIndex(pathname: string): number {
+  const active = getActivePrimaryItem(pathname);
+  return active ? bottomTabs.findIndex((item) => item.id === active.id) : -1;
+}
+
+/** The section tabs for this route, if its section has more than one page. */
+export function getSectionTabs(pathname: string): { href: string; label: string }[] | null {
+  const active = getActivePrimaryItem(pathname);
+  return sectionTabs.find((section) => section.owner.id === active?.id)?.tabs ?? null;
 }
 
 /** A route is a "detail" view when it sits below a top-level nav destination. */

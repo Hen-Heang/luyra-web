@@ -1,3 +1,10 @@
+import { SectionTabs } from "@/components/layout/SectionTabs";
+
 export default function FinanceLayout({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto flex max-w-4xl flex-col gap-6">{children}</div>;
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      <SectionTabs />
+      {children}
+    </div>
+  );
 }

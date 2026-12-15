@@ -1,9 +1,11 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Plus } from "lucide-react";
 
-import { bottomTabs, getActiveBottomTabIndex, isMoreSectionActive } from "@/lib/navigation";
+import { BOTTOM_ADD_SLOT, bottomTabs, getActiveBottomTabIndex } from "@/lib/navigation";
+import { openQuickAdd } from "@/lib/quick-add";
 import { cn } from "@/lib/utils";
 
 const TAB =
@@ -13,26 +15,15 @@ const TAB_OFF = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-for
 const LABEL = "max-w-full truncate text-[10px] leading-3 font-medium xs:text-[11px]";
 
 /**
- * The core money-flow destinations plus a "More" slot for everything else —
- * a Telegram-style tab strip on an iOS "glass" (frosted, translucent) bar.
- * When the soft keyboard is open the whole element is unmounted by `AppShell`
- * rather than hidden, so nothing inside stays in the tab order.
+ * Mobile primary navigation: Home, Transactions, Add, Budget, Reports, on an
+ * iOS "glass" (frosted, translucent) bar. Add is an action, not a page — it
+ * opens the shared quick-add sheet, so logging an expense is one tap from
+ * anywhere. Settings lives in the header's profile menu. When the soft
+ * keyboard is open the whole element is unmounted by `AppShell`, so nothing
+ * inside stays in the tab order.
  */
-export function MobileBottomNav({
-  pathname,
-  onOpenMore,
-  moreOpen,
-  className,
-}: {
-  pathname: string;
-  onOpenMore: () => void;
-  moreOpen: boolean;
-  className?: string;
-}) {
+export function MobileBottomNav({ pathname, className }: { pathname: string; className?: string }) {
   const activeIndex = getActiveBottomTabIndex(pathname);
-  const moreActive = isMoreSectionActive(pathname);
-  // Open counts as highlighted so the sheet and its trigger read as one control.
-  const moreHighlighted = moreActive || moreOpen;
 
   return (
     <nav
@@ -50,34 +41,29 @@ export function MobileBottomNav({
             const active = index === activeIndex;
             const Icon = item.icon;
             return (
-              <li key={item.id} className="flex min-w-0 flex-1">
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(TAB, active ? TAB_ON : TAB_OFF)}
-                >
-                  <Icon size={23} strokeWidth={active ? 2.2 : 1.9} aria-hidden className="shrink-0" />
-                  <span className={cn(LABEL, active && "font-semibold")}>
-                    {item.shortLabel ?? item.label}
-                  </span>
-                </Link>
-              </li>
+              <Fragment key={item.id}>
+                {index === BOTTOM_ADD_SLOT && (
+                  <li className="flex min-w-0 flex-1 items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={openQuickAdd}
+                      aria-label="Add transaction"
+                      aria-haspopup="dialog"
+                      className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-black/15 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+                    >
+                      <Plus className="size-6" strokeWidth={2.4} aria-hidden />
+                    </button>
+                  </li>
+                )}
+                <li className="flex min-w-0 flex-1">
+                  <Link href={item.href} aria-current={active ? "page" : undefined} className={cn(TAB, active ? TAB_ON : TAB_OFF)}>
+                    <Icon size={23} strokeWidth={active ? 2.2 : 1.9} aria-hidden className="shrink-0" />
+                    <span className={cn(LABEL, active && "font-semibold")}>{item.shortLabel ?? item.label}</span>
+                  </Link>
+                </li>
+              </Fragment>
             );
           })}
-
-          <li className="flex min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={onOpenMore}
-              aria-haspopup="dialog"
-              aria-expanded={moreOpen}
-              aria-current={moreActive ? "page" : undefined}
-              className={cn(TAB, moreHighlighted ? TAB_ON : TAB_OFF)}
-            >
-              <Menu size={23} strokeWidth={moreHighlighted ? 2.2 : 1.9} aria-hidden className="shrink-0" />
-              <span className={cn(LABEL, moreHighlighted && "font-semibold")}>More</span>
-            </button>
-          </li>
         </ul>
       </div>
     </nav>

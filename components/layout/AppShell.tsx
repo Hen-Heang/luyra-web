@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,18 +14,12 @@ import { DesktopSidebar } from "./DesktopSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileHeader } from "./MobileHeader";
 import { MobileHeaderTitleProvider } from "./mobile-header-title";
-import { MoreNavigationSheet } from "./MoreNavigationSheet";
 import { TabletNavigationRail } from "./TabletNavigationRail";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isKeyboardOpen = useMobileKeyboard();
   const { collapsed, toggle } = useSidebarState();
-  // The More sheet is pinned to the route it was opened on, so navigating
-  // closes it by derivation — no effect, no stale-open sheet after a back swipe.
-  const [more, setMore] = useState<{ open: boolean; route: string }>({ open: false, route: pathname });
-  const moreOpen = more.open && more.route === pathname;
-  const setMoreOpen = useCallback((open: boolean) => setMore({ open, route: pathname }), [pathname]);
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -65,17 +58,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {!isKeyboardOpen && (
-          <MobileBottomNav
-            onOpenMore={() => setMoreOpen(true)}
-            moreOpen={moreOpen}
-            pathname={pathname}
-            className="md:hidden"
-          />
+          <MobileBottomNav pathname={pathname} className="md:hidden" />
         )}
 
         {!isKeyboardOpen && <QuickAddTransaction />}
 
-        <MoreNavigationSheet open={moreOpen} onOpenChange={setMoreOpen} pathname={pathname} />
       </MobileHeaderTitleProvider>
     </TooltipProvider>
   );

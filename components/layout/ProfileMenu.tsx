@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Check, ChevronsUpDown, LogOut, ShieldCheck } from "lucide-react";
+import { Check, ChevronsUpDown, LogOut, Settings, ShieldCheck } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -23,16 +23,19 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /**
- * Account entry point for the sidebar, rail and desktop header. Replaces a
- * bare avatar with one menu for account settings and sign out.
+ * Account entry point for the sidebar, rail, desktop header and mobile
+ * header: Settings, account security, theme and sign out. `compact` renders
+ * a bare 44px avatar button (mobile header).
  */
 export function ProfileMenu({
   collapsed = false,
+  compact = false,
   align = "start",
   side = "top",
   className,
 }: {
   collapsed?: boolean;
+  compact?: boolean;
   align?: "start" | "center" | "end";
   side?: "top" | "right" | "bottom" | "left";
   className?: string;
@@ -54,7 +57,18 @@ export function ProfileMenu({
     router.refresh();
   }
 
-  const trigger = (
+  const trigger = compact ? (
+    <button
+      type="button"
+      aria-label="Account menu"
+      className={cn(
+        "flex size-11 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        className
+      )}
+    >
+      <UserAvatar className="size-8 rounded-full" email={email} />
+    </button>
+  ) : (
     <button
       type="button"
       aria-label="Account menu"
@@ -96,8 +110,13 @@ export function ProfileMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="rounded-lg">
+          <Link href="/finance/settings">
+            <Settings size={16} /> Settings
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="rounded-lg">
           <Link href="/account/security">
-            <ShieldCheck size={16} /> Account settings
+            <ShieldCheck size={16} /> Account & security
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
