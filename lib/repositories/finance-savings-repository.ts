@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "@/lib/db";
+import { appMonth } from "@/lib/finance-cron-time";
 import type { SavingsContribution, SavingsGoal, SavingsGoalPurpose } from "@/types/finance";
 import type { CreateSavingsGoalInput, UpdateSavingsGoalInput } from "@/lib/validation/finance";
 
@@ -147,19 +148,23 @@ export async function findContributionsForUser(userId: string): Promise<{ amount
 }
 
 // Records the contribution and adds it to the goal's running total in one
-// call — callers never update current_usd directly.
+// database transaction — callers never update current_usd directly, and a
+// failure can't leave a contribution without its total (or the reverse).
+// The month is the Asia/Seoul month, like every other Luyra month boundary.
 export async function addContribution(goalId: string, userId: string, amountUsd: number): Promise<SavingsContribution> {
-  const month = new Date().toISOString().slice(0, 7);
-  const rows = (await sql`
-    insert into finance_savings_contributions (goal_id, user_id, amount_usd, contribution_month, source)
-    values (${goalId}, ${userId}, ${amountUsd}, ${month}, 'manual')
-    returning id, goal_id, amount_usd, contribution_month, created_at
-  `) as { id: string; goal_id: string; amount_usd: string; contribution_month: string; created_at: string }[];
-
-  await sql`
-    update finance_savings_goals set current_usd = current_usd + ${amountUsd}, updated_at = now()
-    where id = ${goalId} and user_id = ${userId}
-  `;
+  const month = appMonth();
+  const [inserted] = await sql.transaction([
+    sql`
+      insert into finance_savings_contributions (goal_id, user_id, amount_usd, contribution_month, source)
+      values (${goalId}, ${userId}, ${amountUsd}, ${month}, 'manual')
+      returning id, goal_id, amount_usd, contribution_month, created_at
+    `,
+    sql`
+      update finance_savings_goals set current_usd = current_usd + ${amountUsd}, updated_at = now()
+      where id = ${goalId} and user_id = ${userId}
+    `,
+  ]);
+  const rows = inserted as { id: string; goal_id: string; amount_usd: string; contribution_month: string; created_at: string }[];
 
   return toContribution(rows[0]);
 }
