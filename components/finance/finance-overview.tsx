@@ -22,7 +22,6 @@ import {
   Sparkles,
   Sprout,
   Tags,
-  TrendingUp,
   TriangleAlert,
   WalletCards,
 } from "lucide-react";
@@ -43,6 +42,8 @@ import { ApiError } from "@/lib/api/client";
 import { krw } from "@/lib/finance-format";
 import { monthKey, monthLabel } from "@/lib/finance-month";
 import { overviewQuery } from "@/lib/query/finance-queries";
+import { budgetHeadlineStatus, NET_DEFINITION, savingsRateReadout } from "@/lib/finance/overview-display";
+import { openQuickAdd } from "@/lib/quick-add";
 import { cn } from "@/lib/utils";
 import type {
   BudgetPerformance,
@@ -208,7 +209,7 @@ function AddIncomePrompt() {
   );
 }
 
-function FinancialHealthSection({ summary }: { summary: FinanceOverviewSummary }) {
+export function FinancialHealthSection({ summary }: { summary: FinanceOverviewSummary }) {
   const health = summary.financialHealth;
 
   return (
@@ -279,7 +280,7 @@ function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
           <p className={cn("mt-4 [overflow-wrap:anywhere] font-mono text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] tabular-nums", netTone)} title={signedAmount(totals.netCashFlowKrw)}>
             <AmountText value={signedAmount(totals.netCashFlowKrw)} />
           </p>
-          <p className="mt-2 text-xs text-muted-foreground">Income minus expenses</p>
+          <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">{NET_DEFINITION}</p>
         </div>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-finance-chart/10 text-finance-chart">
           <WalletCards className="size-4" aria-hidden="true" />
@@ -309,14 +310,29 @@ function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
   );
 }
 
-function SavingsRateCard({ totals, health }: { totals: MonthTotals; health: SavingsRateHealth }) {
-  const tone = health.status === "below" ? "warning" : health.status === "unavailable" ? "neutral" : "positive";
+function SavingsRateCard({ totals, health, dayOfMonth }: { totals: MonthTotals; health: SavingsRateHealth; dayOfMonth: number | null }) {
+  const readout = savingsRateReadout(totals.totalIncomeKrw, totals.savingsRatePct, dayOfMonth);
+  const tooEarly = readout.kind === "too_early";
+  const tone = tooEarly || health.status === "unavailable" ? "neutral" : health.status === "below" ? "warning" : "positive";
   const delta = health.deltaPct === null ? null : Math.abs(health.deltaPct);
+
+  if (tooEarly) {
+    return (
+      <FinanceMetricCard
+        label="Savings rate"
+        value="Too early to tell"
+        icon={PiggyBank}
+        tone="neutral"
+        surfaceTone="neutral"
+        detail={totals.totalIncomeKrw > 0 ? `Shown from day 7 · goal ${health.targetRatePct}%` : "Add income to measure savings"}
+      />
+    );
+  }
 
   return (
     <FinanceMetricCard
       label="Savings rate"
-      value={`${totals.savingsRatePct}%`}
+      value={readout.text}
       icon={PiggyBank}
       tone={tone}
       surfaceTone="neutral"
@@ -349,9 +365,12 @@ function BudgetHealthCard({ health }: { health: BudgetHealth | null }) {
     );
   }
 
-  const status = BUDGET_STATUS_META[health.status];
+  // The headline colour follows the TOTAL (see budgetHeadlineStatus); one
+  // category over its own limit is shown in its own row, not as a red headline.
+  const headline = budgetHeadlineStatus(health.totalSpentKrw, health.totalBudgetKrw);
+  const status = BUDGET_STATUS_META[headline];
   const StatusIcon = status.icon;
-  const tone = health.status === "ok" ? "neutral" : status.tone;
+  const tone = headline === "ok" ? "neutral" : status.tone;
   const value = health.remainingKrw >= 0 ? `${krw.format(health.remainingKrw)} left` : `${krw.format(Math.abs(health.remainingKrw))} over`;
   const attentionLabel = health.attentionCount === 0
     ? status.label
@@ -363,20 +382,20 @@ function BudgetHealthCard({ health }: { health: BudgetHealth | null }) {
       value={value}
       icon={Gauge}
       tone={tone}
-      valueTone={health.status === "exceeded" ? "expense" : "neutral"}
+      valueTone={headline === "exceeded" ? "expense" : "neutral"}
       surfaceTone="neutral"
       detail={(
         <div className="space-y-2.5">
           <FinanceProgress value={health.usagePct} label={`Budget ${health.usagePct} percent used`} tone={status.tone} />
           <p>{krw.format(health.totalSpentKrw)} of {krw.format(health.totalBudgetKrw)} used · {health.usagePct}%</p>
-          <p className={cn("flex items-center gap-1.5 font-medium", BUDGET_STATUS_TEXT_CLASS[health.status])}><StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />{attentionLabel}</p>
+          <p className={cn("flex items-center gap-1.5 font-medium", BUDGET_STATUS_TEXT_CLASS[headline])}><StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />{attentionLabel}</p>
         </div>
       )}
     />
   );
 }
 
-function FinanceSummaryCards({ summary }: { summary: FinanceOverviewSummary }) {
+function FinanceSummaryCards({ summary, dayOfMonth }: { summary: FinanceOverviewSummary; dayOfMonth: number | null }) {
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <NetCashFlowCard totals={summary.totals} />
@@ -399,7 +418,7 @@ function FinanceSummaryCards({ summary }: { summary: FinanceOverviewSummary }) {
           valueTone="neutral"
           surfaceTone="neutral"
         />
-        <SavingsRateCard totals={summary.totals} health={summary.savingsHealth} />
+        <SavingsRateCard totals={summary.totals} health={summary.savingsHealth} dayOfMonth={dayOfMonth} />
         <BudgetHealthCard health={summary.budgetHealth} />
       </FinanceMetricGrid>
     </div>
@@ -635,40 +654,40 @@ export function FinanceOverview({
             description={error}
             onRetry={() => void overview.refetch()}
           />
-        ) : !summary ? <OverviewLoading /> : <FinanceSummaryCards summary={summary} />}
+        ) : !summary ? <OverviewLoading /> : <FinanceSummaryCards summary={summary} dayOfMonth={monthOffset === 0 ? new Date().getDate() : null} />}
       </FinanceSection>
 
       {summary ? (
         <>
-          <FinancialHealthSection summary={summary} />
+          {summary.totals.transactionCount === 0 ? (
+            <FinanceEmptyState
+              icon={ReceiptText}
+              title={`No transactions in ${monthLabel(monthOffset)}`}
+              description="Log your first income or expense — it takes a few seconds."
+              action={<button type="button" onClick={openQuickAdd} className={buttonVariants({ size: "sm" })}>Add a transaction</button>}
+            />
+          ) : (
+            <FinanceSection id="finance-recent-activity" title="Recent activity" description="Latest income and expenses for this month." action={<Link href="/finance/transactions" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">View all <ArrowRight className="size-3.5" aria-hidden="true" /></Link>}><RecentActivity transactions={summary.recentTransactions} /></FinanceSection>
+          )}
+
+          <FinanceSection id="finance-budget-alerts" title="Budget alerts" description="Categories at or above their watch threshold."><BudgetAlerts budgets={summary.budgetPerformance} /></FinanceSection>
 
           <FinanceSection id="finance-daily-budget" title="Daily budget" description="A deterministic guide based on your remaining category budgets.">
             {summary.dailyBudget ? <DailyBudgetCard guide={summary.dailyBudget} /> : (
               <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground"><CalendarDays className="size-4" aria-hidden="true" /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{monthOffset === 0 ? "Set category budgets to unlock your daily guide" : "Daily guide is available for the current month"}</p><p className="mt-0.5 text-xs text-muted-foreground">Historical spending remains available in the trend below.</p></div>
-                {monthOffset === 0 ? <Link href="/finance/budgets" className="shrink-0 text-xs font-semibold text-foreground underline-offset-4 hover:underline">Budgets</Link> : null}
+                <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{monthOffset === 0 ? "Set category budgets to unlock your daily guide" : "Daily guide is available for the current month"}</p><p className="mt-0.5 text-xs text-muted-foreground">Past months are in Reports.</p></div>
+                {monthOffset === 0 ? <Link href="/finance/budgets" className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold text-foreground underline-offset-4 hover:underline">Budget</Link> : null}
               </div>
             )}
           </FinanceSection>
 
-          <FinanceSection id="finance-budget-alerts" title="Budget alerts" description="Categories at or above their watch threshold."><BudgetAlerts budgets={summary.budgetPerformance} /></FinanceSection>
+          {summary.totals.transactionCount > 0 && (
+            <FinanceSection id="finance-spending" title="Spending" description="Where your expenses went and how each category relates to its budget." action={<Link href="/finance/analytics" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">Reports <ArrowRight className="size-3.5" aria-hidden="true" /></Link>}><CategorySpending categories={summary.categories} budgets={summary.budgetPerformance} totalExpense={summary.totals.totalExpenseKrw} /></FinanceSection>
+          )}
 
-          {summary.totals.transactionCount === 0 ? (
-            <FinanceEmptyState icon={ReceiptText} title={`No transactions in ${monthLabel(monthOffset)}`} description="Add your first income or expense to populate spending, trends, and recent activity." action={<Link href="/finance/transactions" className={buttonVariants({ variant: "outline", size: "sm" })}>Open Transactions</Link>} />
-          ) : (
-            <>
-              <FinanceSection id="finance-spending" title="Spending" description="Where your expenses went and how each category relates to its budget."><CategorySpending categories={summary.categories} budgets={summary.budgetPerformance} totalExpense={summary.totals.totalExpenseKrw} /></FinanceSection>
-              <FinanceSection id="finance-trends" title="Trends" description="Daily expenses across the selected month."><SpendingTrend data={summary.dailySpending} /></FinanceSection>
-              <FinanceSection id="finance-recent-activity" title="Recent activity" description="Latest income and expenses for this month." action={<Link href="/finance/transactions" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">View all <ArrowRight className="size-3.5" aria-hidden="true" /></Link>}><RecentActivity transactions={summary.recentTransactions} /></FinanceSection>
-              <FinanceSection id="finance-review" title="Review" description="Turn this month into a clear, deterministic financial review.">
-                <Link href="/finance/review" className="group flex min-h-24 items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-finance-chart/10 text-finance-chart"><TrendingUp className="size-5" aria-hidden="true" /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Review {monthLabel(monthOffset)}</span><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">Compare totals, category changes, budgets, subscriptions, and savings goals.</span></span>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-              </FinanceSection>
-            </>
+          {summary.totals.transactionCount > 0 && (
+            <FinanceSection id="finance-trends" title="Daily spending" description="Expenses per day across the selected month."><SpendingTrend data={summary.dailySpending} /></FinanceSection>
           )}
         </>
       ) : null}
