@@ -16,6 +16,7 @@ import type { DescriptionSuggestion } from "@/lib/api/finance";
 import { QUICK_AMOUNTS, groupAmount, sanitizeAmount } from "@/lib/finance/amount-entry";
 import { krw, usd } from "@/lib/finance-format";
 import { exchangeRateQuery } from "@/lib/query/finance-queries";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { cn } from "@/lib/utils";
 import type { CreateTransactionInput, CreateTransactionTemplateInput } from "@/lib/validation/finance";
 import type { Category, Currency, PaymentMethod, Transaction, TransactionTemplate, TransactionType } from "@/types/finance";
@@ -148,6 +149,8 @@ function TransactionSheetFields({
   const amountInputRef = useRef<HTMLInputElement>(null);
   const descriptionInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // Synchronous double-submit guard; `pending` only disables after a render.
+  const submitLock = useRef(createSubmitLock());
 
   const parsedAmount = Number(amount);
   const parsedExchangeRate = Number(exchangeRate);
@@ -306,6 +309,7 @@ function TransactionSheetFields({
       return;
     }
 
+    if (!submitLock.current.tryAcquire()) return;
     setPending(true);
     setError(null);
     try {
@@ -325,6 +329,7 @@ function TransactionSheetFields({
     } catch {
       setError("Couldn't save the transaction. Try again.");
     } finally {
+      submitLock.current.release();
       setPending(false);
     }
   }

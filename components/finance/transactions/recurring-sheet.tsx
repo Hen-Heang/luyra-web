@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, Pause, Pencil, Play, Plus, Repeat, Save, Trash2 } from "lucide-react";
 import {
@@ -19,6 +19,7 @@ import { AmountField, CategoryIcon, FinanceEmptyState, FinanceErrorState } from 
 import { createRecurringRule, deleteRecurringRule, updateRecurringRule } from "@/lib/api/finance";
 import { FREQUENCY_LABELS } from "@/lib/finance/recurring-schedule";
 import { krw, usd } from "@/lib/finance-format";
+import { createSubmitLock } from "@/lib/submit-lock";
 import { recurringRulesQuery, useInvalidateAfter } from "@/lib/query/finance-queries";
 import { cn } from "@/lib/utils";
 import type { RecurringRuleInput } from "@/lib/validation/finance";
@@ -321,6 +322,7 @@ function RecurringRuleForm({
   const [nextDate, setNextDate] = useState(rule?.nextDate ?? localToday());
   const [note, setNote] = useState(rule?.note ?? "");
   const [pending, setPending] = useState(false);
+  const submitLock = useRef(createSubmitLock());
   const [error, setError] = useState<string | null>(null);
 
   const availableCategories = categories.filter((category) => category.type === type || category.type === "both");
@@ -352,6 +354,7 @@ function RecurringRuleForm({
       isActive: rule?.isActive ?? true,
     };
 
+    if (!submitLock.current.tryAcquire()) return;
     setPending(true);
     setError(null);
     try {
@@ -361,6 +364,7 @@ function RecurringRuleForm({
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Couldn't save the rule. Try again.");
     } finally {
+      submitLock.current.release();
       setPending(false);
     }
   }
