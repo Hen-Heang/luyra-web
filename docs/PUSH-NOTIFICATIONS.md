@@ -11,7 +11,7 @@ POST /api/push/subscriptions
         ↓
 Supabase Auth identity → ensureAppUser()
         ↓
-Neon push_subscriptions
+push_subscriptions (Supabase `luyra` schema)
         ↓
 Vercel daily cron
         ↓
@@ -22,7 +22,7 @@ web-push + VAPID
 Browser service worker notification
 ```
 
-Supabase remains authentication-only for Luyra. Push subscription application data belongs in Neon.
+Push subscription data lives with the rest of Luyra's data in the `luyra` schema of the `money-flow` Supabase project (Neon until 2026-11-25).
 
 ## Why old Money Flow subscriptions are not copied
 
@@ -30,7 +30,7 @@ The old Money Flow Supabase project has historical `push_subscriptions`. They mu
 
 After this feature is deployed, each browser/device must open **Finance → Settings → Push notifications** and explicitly enable notifications again. Keep the old rows untouched until Luyra is verified in production; they can be cleaned up later with the old app retirement work.
 
-## 1. Apply the Neon migration
+## 1. Apply the migration
 
 Apply, in order:
 
@@ -94,18 +94,18 @@ Budget notifications intentionally avoid exact account balances or transaction d
 
 ## Stale subscriptions
 
-If a push service responds with HTTP `404` or `410`, Luyra removes that stale endpoint from Neon automatically.
+If a push service responds with HTTP `404` or `410`, Luyra removes that stale endpoint from the database automatically.
 
 ## Testing checklist
 
-- [ ] Migration applied to the Luyra Neon database.
+- [ ] Migration applied to the Luyra database (`luyra` schema).
 - [ ] VAPID and `CRON_SECRET` environment variables configured on Luyra Vercel.
 - [ ] Production redeployed.
 - [ ] Enable notifications from Finance Settings on one browser.
 - [ ] Confirm one `push_subscriptions` row exists for that Luyra user/device.
 - [ ] Trigger the cron route with the correct bearer secret and verify a qualifying budget alert arrives.
 - [ ] Re-run the cron without a status escalation and verify it does not send a duplicate alert.
-- [ ] Disable notifications in Finance Settings and verify the local subscription and Neon row are removed.
+- [ ] Disable notifications in Finance Settings and verify the local subscription and database row are removed.
 - [ ] Confirm a `404`/`410` delivery removes a stale endpoint without failing the whole cron.
 
 ## Current limitation

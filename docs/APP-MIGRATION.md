@@ -8,7 +8,7 @@ projects kept owning their data until each slice was native.
 
 | Luyra route | Source product | Data source | Status |
 | --- | --- | --- | --- |
-| `/finance/**` | Money Flow | Luyra's Neon database | **Native.** Data copied and verified (below); the Money Flow session integration has been removed |
+| `/finance/**` | Money Flow | Luyra's database (Neon until 2026-11-25, now Supabase `money-flow` / `luyra` schema) | **Native.** Data copied and verified (below); the Money Flow session integration has been removed |
 | `/learning` | Hengo | Hengo Supabase | Read-only slice on the shared Luyra session; currently paused (redirects to `/finance` in `proxy.ts`) |
 
 ## Money Flow data copy — verified
@@ -53,8 +53,11 @@ outside this repository:
    if still set (see `DEPLOYMENT.md`).
 4. Point money-flow.henheang.site at Luyra or take the Money Flow deployment
    down, and unlink its Telegram webhook so the bot only talks to Luyra.
-5. Pause the Money Flow Supabase project once nothing depends on it.
-   Pausing is reversible; deleting is not.
+5. ~~Pause the Money Flow Supabase project once nothing depends on it.~~
+   **Superseded 2026-11-25: do not pause it.** Since that date the
+   `money-flow` project also hosts Luyra's own data (the `luyra` schema). Only
+   money-flow's legacy `public` tables can be retired, and only by archiving
+   them, as phase P7 of [RESTART-PLAN.md](RESTART-PLAN.md).
 
 ## Authentication model
 
