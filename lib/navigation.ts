@@ -1,12 +1,7 @@
 import {
-  BarChart3,
-  Bell,
-  ClipboardCheck,
-  Goal,
-  GraduationCap,
-  Home,
-  LayoutDashboard,
-  ListTodo,
+  BarChart3,
+  ClipboardCheck,
+  LayoutDashboard,
   PiggyBank,
   Receipt,
   Repeat,
@@ -30,61 +25,12 @@ export type NavItem = {
   soon?: boolean;
 };
 
-export const todayItem: NavItem = {
-  id: "today",
-  href: "/today",
-  label: "Today",
-  icon: Home,
-  color: "text-amber-500",
-};
-
-export const tasksItem: NavItem = {
-  id: "tasks",
-  href: "/tasks",
-  label: "Tasks",
-  icon: ListTodo,
-  color: "text-sky-500",
-};
-
-export const goalsItem: NavItem = {
-  id: "goals",
-  href: "/goals",
-  label: "Goals",
-  icon: Goal,
-  color: "text-violet-500",
-};
-
-export const habitsItem: NavItem = {
-  id: "habits",
-  href: "/habits",
-  label: "Habits",
-  icon: Repeat,
-  color: "text-emerald-500",
-};
-
 export const financeItem: NavItem = {
   id: "finance",
   href: "/finance",
   label: "Luyra",
   icon: WalletCards,
   color: "text-teal-500",
-};
-
-export const learnItem: NavItem = {
-  id: "learn",
-  href: "/learning",
-  label: "Learn",
-  icon: GraduationCap,
-  color: "text-indigo-500",
-};
-
-export const remindersItem: NavItem = {
-  id: "reminders",
-  href: "/reminders",
-  label: "Reminders",
-  icon: Bell,
-  color: "text-rose-500",
-  soon: true,
 };
 
 export const accountItem: NavItem = {

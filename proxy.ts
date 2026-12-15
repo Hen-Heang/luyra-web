@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
+// Old Hengo routes (removed in Luyra v2) redirect to the finance home so
+// stale bookmarks and installed-PWA shortcuts still land somewhere useful.
 const PAUSED_HENGO_ROUTES = ["/today", "/tasks", "/goals", "/habits", "/learning"];
 
 export async function proxy(request: NextRequest) {

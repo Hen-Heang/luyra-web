@@ -11,7 +11,6 @@ import { CategoriesSection } from "@/components/finance/settings/categories-sect
 import { PaymentMethodsSection } from "@/components/finance/settings/payment-methods-section";
 import { FinanceReportsSection } from "@/components/finance/settings/finance-reports-section";
 import { TelegramLinkSection } from "@/components/finance/settings/telegram-link-section";
-import { MoneyCoachSection } from "@/components/finance/settings/money-coach-section";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
 import { updatePreferences } from "@/lib/api/finance";
@@ -407,10 +406,6 @@ export function FinanceSettingsForm() {
             Download JSON
           </a>
         </div>
-      </FinanceSection>
-
-      <FinanceSection id="settings-money-coach" title="AI Money Coach" description="Optional. Explains your Monthly Report and can suggest a budget change for you to review and apply — it never changes anything on its own.">
-        <MoneyCoachSection />
       </FinanceSection>
     </div>
   );

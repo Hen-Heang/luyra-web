@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Luyra is the active installable product while the broader Hengo modules are paused.
+// Luyra is a standalone personal finance app; the manifest describes only finance.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Luyra",
