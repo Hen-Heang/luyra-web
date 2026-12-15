@@ -1,5 +1,7 @@
 # Finance UI parity
 
+> **Historical (written before 2026-11-25).** References to Luyra's "Neon tables" now mean the `luyra` schema in Supabase `money-flow`. Current plan: [RESTART-PLAN.md](RESTART-PLAN.md).
+
 This audit compares the current `money-flow` reference checkout with the native
 Luyra Finance routes. Money Flow is treated only as a UX and interaction
 reference. Luyra authentication, API routes, services, repositories, and Neon
