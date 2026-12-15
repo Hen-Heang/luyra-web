@@ -1,8 +1,24 @@
 # Luyra restart plan
 
-Status: **proposed, waiting for approval**. Nothing in this plan has been
-executed. Each phase starts only after the previous phase's exit check passes
-and the owner approves the next one.
+Status: **code work in progress on `feature/luyra-v2-standalone` (local).**
+No production step has been executed: no migration, cutover, database
+connection change, cron change or data deletion. Each production phase still
+starts only after the previous exit check passes and the owner approves it.
+
+### Progress (2026-12-15)
+
+| Item | State |
+| --- | --- |
+| Remove paused Hengo modules and AI Money Coach from source (D3, D4) | Done on branch |
+| Ownership guard on every write that stores a category / payment method (P3) | Done on branch, tested |
+| Duplicate-submit lock on money forms | Done on branch, tested |
+| Asia/Seoul month boundaries in push alerts and savings; shared cron auth | Done on branch |
+| Stricter subscription detection from H-Space | Done on branch, tested |
+| Mobile shell: Home, Transactions, Add, Budget, Reports | Done on branch |
+| Read-only H-Space summary endpoint (P4 contract) | Built, not deployed |
+| Reconciliation dry run (P2) | Done — snapshots are clean prefixes of live |
+| Choose the database (D1), backups (P1), copy, cutover | **Needs approval** |
+| Composite `(id, user_id)` FKs, idempotency keys, atomic report markers | Proposed |
 
 Goal: restart Luyra as the one clean, mobile-first personal finance app.
 

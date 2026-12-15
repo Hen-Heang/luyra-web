@@ -63,9 +63,34 @@ body is never trusted.
 - Every read filters by `user_id`.
 - Every update and delete uses `where id = ? and user_id = ?`.
 - Writes that reference other records (categories, payment methods, savings
-  goals) must also confirm those records belong to the same user. Phase P3 of
-  the restart plan makes this a shared guard, backed by composite
-  `(id, user_id)` foreign keys.
+  goals) must also confirm those records belong to the same user. The shared
+  guard `assertOwnedReferences` (`lib/services/finance-ownership.ts`) runs
+  before transaction, template, recurring-rule and budget writes and returns
+  422 for a foreign id or a category whose type doesn't fit. Composite
+  `(id, user_id)` foreign keys are proposed as a database-level backstop
+  (not applied).
+
+## Money and time rules
+
+- Amounts in won are stored and shown as whole won. A USD entry keeps its
+  original USD amount and the rate of its day; its won value is
+  `round(usd × rate)`, computed once on the server.
+- KRW and USD are never summed silently. Screens show won values labelled as
+  converted at each entry's saved rate; the H-Space summary returns each
+  currency separately plus a labelled won equivalent.
+- Server-side money arithmetic on database sums uses decimal strings and
+  integer minor units (`lib/finance/money-decimal.ts`), rounding half away
+  from zero.
+- Month and day boundaries are Asia/Seoul on the server
+  (`lib/finance-cron-time.ts`), including cron jobs and savings contributions.
+- Transfers between own accounts are not modelled; savings goals are tracked
+  separately from income and expenses.
+
+## External read API
+
+`GET /api/v1/finance/summary` — read-only, per-currency month totals for
+H-Space, authorized by a hashed bearer token bound to one account. See
+[HSPACE-SUMMARY-CONTRACT.md](./HSPACE-SUMMARY-CONTRACT.md).
 
 Row-level security is not the isolation boundary: the app connects with its
 own database role, so isolation is enforced in the services and repositories

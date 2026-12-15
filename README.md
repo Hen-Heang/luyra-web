@@ -2,10 +2,15 @@
 
 Personal money tracking, budgeting, savings, analytics, and financial reviews.
 
-Luyra is the repository's only active product surface. The earlier Hengo
-goals, tasks, habits, Today, and learning modules are paused and hidden, but
-their source code is intentionally preserved for a possible future resume.
-Authenticated visits start at `/finance`; paused Hengo routes redirect there.
+Luyra is a standalone, mobile-first finance app. The earlier Hengo goals,
+tasks, habits, Today and learning modules were removed from the source on
+`feature/luyra-v2-standalone` (H-Space owns them; their database tables and
+migrations are untouched). Authenticated visits start at `/finance`; the old
+routes redirect there.
+
+Navigation: **Home, Transactions, Add, Budget, Reports**. Savings sits under
+Budget; Monthly review and Subscriptions under Reports; Settings and Account
+in the profile menu.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the current focus and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the existing system boundaries.
@@ -24,8 +29,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the current focus and
 - Supabase Postgres (`pg`) — application data, in the `luyra` schema of the `money-flow` project
 - Zod for request validation
 - Vercel Workflow (`workflow`) and Vercel Cron for scheduled jobs
-- Optional integrations: Telegram, Resend email, Web Push (`web-push`), and
-  the Anthropic SDK for the AI Money Coach
+- Optional integrations: Telegram, Resend email, Web Push (`web-push`).
+  No paid AI APIs.
 - Vitest for unit tests
 
 ## Local development
@@ -89,7 +94,8 @@ keys, each of which degrades gracefully when unset:
   provider's free daily keyless endpoint is used
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
   `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` — Telegram reports and alerts
-- `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` — AI Money Coach
+- `LUYRA_SUMMARY_TOKENS` — enables the read-only H-Space summary endpoint;
+  see [docs/HSPACE-SUMMARY-CONTRACT.md](docs/HSPACE-SUMMARY-CONTRACT.md)
 - `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — email reports
 
 ## Supabase Auth setup
