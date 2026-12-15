@@ -15,6 +15,7 @@ import { getNextMonthPlan } from "@/lib/services/finance-budget-plan-service";
 import { getUsdToKrwRate } from "@/lib/services/finance-exchange-rate-service";
 import { computeSavingsProgress } from "@/lib/services/finance-savings-service";
 import { listDetectedSubscriptions } from "@/lib/services/finance-subscription-service";
+import { subscriptionTotals } from "@/lib/finance/subscriptions-display";
 import { computeFinancialHealth, toMoneyRule } from "@/lib/finance/financial-health";
 import { sumContributionsForMonth } from "@/lib/finance/savings-contributions";
 import type {
@@ -327,9 +328,7 @@ export async function getReviewSummary(
     };
   });
 
-  const subscriptionsMonthlyKrw = subscriptions
-    .filter((s) => s.status !== "cancelled")
-    .reduce((sum, s) => sum + Math.round(s.estimatedYearlyCostKrw / 12), 0);
+  const subscriptionsMonthlyKrw = subscriptionTotals(subscriptions).monthlyKrw;
 
   const savingsProgress = computeSavingsProgress(savingsGoals);
   const totals = toMonthTotals(totalsRaw);

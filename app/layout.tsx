@@ -18,6 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Luyra",
   description: "Personal money tracking, budgeting, savings, and financial reviews.",
+  icons: { apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Luyra" },
 };
 

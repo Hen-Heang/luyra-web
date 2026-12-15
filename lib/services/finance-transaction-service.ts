@@ -1,10 +1,12 @@
 import "server-only";
 import { Errors } from "@/lib/errors";
+import { assertOwnedReferences } from "@/lib/services/finance-ownership";
 import { findCategoryById } from "@/lib/repositories/finance-lookup-repository";
 import {
   createTransaction as createTransactionRepo,
   deleteTransaction as deleteTransactionRepo,
   deleteTransactionsByIds,
+  findEntryHints,
   findDescriptionSuggestions,
   findTransactionsByUser,
   findTransactionTypesByIds,
@@ -15,6 +17,7 @@ import {
   type TransactionQuery,
 } from "@/lib/repositories/finance-transaction-repository";
 import type { BulkTransactionActionInput, CreateTransactionInput, UpdateTransactionInput } from "@/lib/validation/finance";
+import type { EntryHints } from "@/lib/finance/entry-hints";
 import type { Transaction, TransactionType } from "@/types/finance";
 
 // The one place amountKrw is computed for a foreign-currency entry — never
@@ -41,10 +44,12 @@ export async function listTransactions(
 }
 
 export async function addTransaction(userId: string, input: CreateTransactionInput): Promise<Transaction> {
+  await assertOwnedReferences(userId, input);
   return createTransactionRepo(userId, toResolvedInput(input));
 }
 
 export async function editTransaction(userId: string, id: string, input: UpdateTransactionInput): Promise<Transaction> {
+  await assertOwnedReferences(userId, input);
   const transaction = await updateTransactionRepo(id, userId, toResolvedInput(input));
   if (!transaction) throw Errors.notFound("Transaction");
   return transaction;
@@ -93,4 +98,15 @@ export async function suggestDescriptions(
   type?: TransactionType
 ): Promise<DescriptionSuggestionRow[]> {
   return findDescriptionSuggestions(userId, query, type, SUGGESTION_LIMIT);
+}
+
+export async function getEntryHints(userId: string): Promise<EntryHints> {
+  const { recent, frequentPaymentMethodId } = await findEntryHints(userId);
+  return {
+    recentCategoryIds: {
+      income: recent.filter((row) => row.type === "income").map((row) => row.category_id),
+      expense: recent.filter((row) => row.type === "expense").map((row) => row.category_id),
+    },
+    frequentPaymentMethodId,
+  };
 }

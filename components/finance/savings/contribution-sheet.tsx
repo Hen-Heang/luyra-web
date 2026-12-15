@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { AmountField, CategoryIcon } from "@/components/finance/ui/finance-primitives";
 import { listSavingsContributions } from "@/lib/api/finance";
 import { usd } from "@/lib/finance-format";
+import { createSubmitLock } from "@/lib/submit-lock";
 import type { SavingsGoal, SavingsContribution } from "@/types/finance";
 
 function formatContributionDate(createdAt: string): string {
@@ -53,6 +54,7 @@ function ContributionSheetFields({
 }) {
   const [amount, setAmount] = useState("");
   const [pending, setPending] = useState(false);
+  const submitLock = useRef(createSubmitLock());
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<{ state: "loading" | "ready" | "error"; contributions: SavingsContribution[] }>({
     state: "loading",
@@ -81,6 +83,7 @@ function ContributionSheetFields({
       return;
     }
 
+    if (!submitLock.current.tryAcquire()) return;
     setPending(true);
     setError(null);
     try {
@@ -89,6 +92,7 @@ function ContributionSheetFields({
     } catch {
       setError("Couldn't save the contribution. Try again.");
     } finally {
+      submitLock.current.release();
       setPending(false);
     }
   }

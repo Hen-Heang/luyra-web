@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 
 import { TransactionSheet } from "@/components/finance/transactions/transaction-sheet";
 import { createTransaction } from "@/lib/api/finance";
 import { emitTransactionChanged } from "@/lib/finance-events";
+import { QUICK_ADD_EVENT } from "@/lib/quick-add";
 import {
   placeTransactionInLists,
   useCategories,
+  useEntryHints,
   usePaymentMethods,
   useTemplateActions,
   useTemplates,
@@ -17,10 +19,9 @@ import {
 import type { CreateTransactionInput } from "@/lib/validation/finance";
 
 /**
- * A globally-mounted "compose" button — the daily-use shortcut for logging a
- * transaction from anywhere in the app, not just the Transactions page.
- * Sits above the mobile tab bar (Telegram-style floating compose action);
- * on tablet/desktop it floats at the window's bottom-right instead.
+ * The globally-mounted "add a transaction" sheet. On mobile the bottom bar's
+ * center Add button opens it (via `openQuickAdd()`); on tablet/desktop a
+ * floating button at the window's bottom-right does.
  */
 export function QuickAddTransaction() {
   const [open, setOpen] = useState(false);
@@ -29,8 +30,15 @@ export function QuickAddTransaction() {
   const { data: categories = [] } = useCategories({ enabled: open });
   const { data: paymentMethods = [] } = usePaymentMethods({ enabled: open });
   const { data: templates = [] } = useTemplates({ enabled: open });
+  const { data: entryHints } = useEntryHints({ enabled: open });
   const { saveTemplate, removeTemplate } = useTemplateActions();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(QUICK_ADD_EVENT, show);
+    return () => window.removeEventListener(QUICK_ADD_EVENT, show);
+  }, []);
 
   async function handleSave(input: CreateTransactionInput) {
     placeTransactionInLists(queryClient, await createTransaction(input));
@@ -43,7 +51,7 @@ export function QuickAddTransaction() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Add transaction"
-        className="fixed right-4 bottom-[calc(var(--mobile-nav-inset)+1rem)] z-40 flex size-13 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/15 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:bottom-6 md:size-14"
+        className="fixed right-6 bottom-6 z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/15 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:flex"
       >
         <Plus className="size-5.5" strokeWidth={2.4} aria-hidden />
       </button>
@@ -58,6 +66,7 @@ export function QuickAddTransaction() {
         onSave={handleSave}
         onSaveTemplate={saveTemplate}
         onDeleteTemplate={removeTemplate}
+        entryHints={entryHints}
       />
     </>
   );

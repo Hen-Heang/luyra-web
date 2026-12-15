@@ -1,5 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { appMonth, monthStart, nextMonthStart } from "@/lib/finance-cron-time";
+import { requireCronAuthorization } from "@/lib/server/cron";
 import { computeBudgetPerformance } from "@/lib/services/finance-budget-service";
 import {
   findPushBudgetAlertStatus,
@@ -27,40 +28,22 @@ const STATUS_COPY: Record<PushBudgetAlertStatus, string> = {
   exceeded: "has exceeded its monthly budget",
 };
 
-function authorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-
-  const actual = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  const actualBuffer = Buffer.from(actual);
-  const expectedBuffer = Buffer.from(expected);
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
-}
-
-function currentUtcMonth(): { monthKey: string; start: string; end: string } {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const month = now.getUTCMonth();
-  const nextMonth = new Date(Date.UTC(year, month + 1, 1));
-  const start = `${year}-${String(month + 1).padStart(2, "0")}-01`;
-  const end = `${nextMonth.getUTCFullYear()}-${String(nextMonth.getUTCMonth() + 1).padStart(2, "0")}-01`;
-  return { monthKey: start.slice(0, 7), start, end };
+// The month in Asia/Seoul, like every other Luyra month boundary. The job
+// runs on UTC servers, so a UTC month would start nine hours late and alert
+// on the previous month's budgets during the first morning of a month.
+function currentMonth(now: Date = new Date()): { monthKey: string; start: string; end: string } {
+  const monthKey = appMonth(now);
+  return { monthKey, start: monthStart(monthKey), end: nextMonthStart(monthKey) };
 }
 
 export async function GET(request: NextRequest) {
-  if (!process.env.CRON_SECRET) {
-    console.error("Push budget cron is disabled because CRON_SECRET is not configured.");
-    return NextResponse.json({ error: "Cron is not configured" }, { status: 503 });
-  }
-  if (!authorized(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const unauthorized = requireCronAuthorization(request);
+  if (unauthorized) return unauthorized;
   if (!isPushNotificationConfigured()) {
     return NextResponse.json({ error: "Push notifications are not configured" }, { status: 503 });
   }
 
-  const { monthKey, start, end } = currentUtcMonth();
+  const { monthKey, start, end } = currentMonth();
   const userIds = await listUsersWithPushSubscriptions();
   let notificationsSent = 0;
   let staleSubscriptionsRemoved = 0;

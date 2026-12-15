@@ -208,10 +208,10 @@ deployment.
 
 ### Region
 
-Vercel functions default to `iad1` (US East). If the Neon project is in
-Asia-Pacific, every query crosses the Pacific twice. Check the region in the
-Neon connection host (e.g. `ap-southeast-1.aws.neon.tech`) and, if it isn't
-US East, pin the function region to match in `vercel.json`:
+Vercel functions default to `iad1` (US East). The database is in Seoul
+(Supabase `ap-northeast-2`, see the pooler host in `DATABASE_URL`), so the
+function region is pinned to Seoul in `vercel.json`; otherwise every query
+would cross the Pacific twice:
 
 ```json
 { "regions": ["icn1"] }

@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import type { EntryHints } from "@/lib/finance/entry-hints";
 import type {
   ApplyBudgetPlanInput,
   BulkTransactionActionInput,
@@ -38,6 +39,10 @@ import type {
   TransactionType,
   WeeklySummary,
 } from "@/types/finance";
+
+export function getEntryHints(): Promise<EntryHints> {
+  return apiFetch<EntryHints>("/api/finance/entry-hints");
+}
 
 export function listCategories(): Promise<Category[]> {
   return apiFetch<Category[]>("/api/finance/categories");
@@ -279,21 +284,6 @@ export function getWeeklySummary(): Promise<WeeklySummary> {
 
 export function getMonthlyReport(month: string): Promise<MonthlyReport> {
   return apiFetch<MonthlyReport>(`/api/finance/reports/monthly?month=${month}`);
-}
-
-export interface MoneyCoachRecommendation {
-  categoryId: string;
-  categoryName: string;
-  currentBudgetKrw: number;
-  suggestedBudgetKrw: number;
-  rationale: string;
-}
-export type MoneyCoachResult =
-  | { ok: true; data: { summary: string; recommendation: MoneyCoachRecommendation | null } }
-  | { ok: false; reason: "not_configured" | "request_failed" };
-
-export function getMoneyCoachInsight(month: string): Promise<MoneyCoachResult> {
-  return apiFetch<MoneyCoachResult>(`/api/finance/money-coach?month=${month}`);
 }
 
 export type TelegramSendResult = { sent: true } | { sent: false; reason: "not_configured" | "not_linked" | "send_failed" };

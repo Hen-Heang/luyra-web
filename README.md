@@ -2,13 +2,24 @@
 
 Personal money tracking, budgeting, savings, analytics, and financial reviews.
 
-Luyra is the repository's only active product surface. The earlier Hengo
-goals, tasks, habits, Today, and learning modules are paused and hidden, but
-their source code is intentionally preserved for a possible future resume.
-Authenticated visits start at `/finance`; paused Hengo routes redirect there.
+Luyra is a standalone, mobile-first finance app. The earlier Hengo goals,
+tasks, habits, Today and learning modules were removed from the source on
+`feature/luyra-v2-standalone` (H-Space owns them; their database tables and
+migrations are untouched). Authenticated visits start at `/finance`; the old
+routes redirect there.
+
+Navigation: **Home, Transactions, Add, Budget, Reports**. Savings sits under
+Budget; Monthly review and Subscriptions under Reports; Settings and Account
+in the profile menu.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the current focus and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the existing system boundaries.
+
+> **Restart in progress.** Luyra is being restarted as the one finance app,
+> with H-Space showing a read-only summary. Until phase P2 of
+> [docs/RESTART-PLAN.md](docs/RESTART-PLAN.md) re-syncs the data, this app's
+> database is behind the H-Space Finance database. It is not yet the source
+> of truth.
 
 ## Tech stack
 
@@ -18,8 +29,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the current focus and
 - Supabase Postgres (`pg`) — application data, in the `luyra` schema of the `money-flow` project
 - Zod for request validation
 - Vercel Workflow (`workflow`) and Vercel Cron for scheduled jobs
-- Optional integrations: Telegram, Resend email, Web Push (`web-push`), and
-  the Anthropic SDK for the AI Money Coach
+- Optional integrations: Telegram, Resend email, Web Push (`web-push`).
+  No paid AI APIs.
 - Vitest for unit tests
 
 ## Local development
@@ -83,7 +94,8 @@ keys, each of which degrades gracefully when unset:
   provider's free daily keyless endpoint is used
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
   `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` — Telegram reports and alerts
-- `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` — AI Money Coach
+- `LUYRA_SUMMARY_TOKENS` — enables the read-only H-Space summary endpoint;
+  see [docs/HSPACE-SUMMARY-CONTRACT.md](docs/HSPACE-SUMMARY-CONTRACT.md)
 - `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — email reports
 
 ## Supabase Auth setup
@@ -91,9 +103,8 @@ keys, each of which degrades gracefully when unset:
 1. Use your existing Supabase project.
 2. Copy the project URL and publishable (anon) key from Project Settings →
    API into `.env.local`.
-3. The primary project currently handles the outer application session. The
-   legacy Money Flow data remains in its separate Supabase project while
-   authentication is consolidated in a later backend phase.
+3. The primary (`hengo`) project handles the application session. Data lives
+   in a different Supabase project; see "Database setup" below.
 
 ## Database setup
 
@@ -136,10 +147,10 @@ Security headers are not set yet — see the end of that guide. The wider
 feature backlog is in
 [docs/FINANCE-GAP-ANALYSIS.md](docs/FINANCE-GAP-ANALYSIS.md).
 
-## Future: Spring Boot backend
+## Next: restart plan
 
-Phase 4 replaces the Next.js Route Handlers under `app/api/*` with a Spring
-Boot REST API in front of the same Neon database. `lib/api/*.ts` is the only
-layer components talk to, so that swap changes a base URL and a handful of
-server files — not the frontend. Details in
+The step-by-step plan is [docs/RESTART-PLAN.md](docs/RESTART-PLAN.md): freeze,
+back up, re-sync to one database, harden, cut over, simplify, mobile-first UI,
+then retire legacy stores. Every phase has an exit check and waits for
+approval. A Spring Boot backend is on hold; see
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

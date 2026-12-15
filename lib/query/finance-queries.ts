@@ -14,6 +14,7 @@ import {
   deleteTemplate,
   getAnalyticsSummary,
   getDescriptionSuggestions,
+  getEntryHints,
   getExchangeRate,
   getFinanceOverview,
   getPreferences,
@@ -39,6 +40,7 @@ export const financeKeys = {
   categories: () => [...financeKeys.all, "categories"] as const,
   paymentMethods: () => [...financeKeys.all, "payment-methods"] as const,
   templates: () => [...financeKeys.all, "templates"] as const,
+  entryHints: () => [...financeKeys.all, "entry-hints"] as const,
   preferences: () => [...financeKeys.all, "preferences"] as const,
   // Prefix for every filtered list — invalidate this to refresh them all.
   transactions: () => [...financeKeys.all, "transactions"] as const,
@@ -58,7 +60,7 @@ export const financeKeys = {
 // every Finance screen and change rarely, so they invalidate everything;
 // only queries currently on screen refetch, the rest are just marked stale.
 const INVALIDATES = {
-  transaction: [financeKeys.transactions(), financeKeys.overview(), financeKeys.analytics(), financeKeys.budgets()],
+  transaction: [financeKeys.transactions(), financeKeys.overview(), financeKeys.analytics(), financeKeys.budgets(), financeKeys.entryHints()],
   budget: [financeKeys.budgets(), financeKeys.overview()],
   savings: [financeKeys.savingsGoals(), financeKeys.overview()],
   // Saving a rule due today or earlier creates transactions right away.
@@ -263,6 +265,17 @@ export function useCategories({ enabled = true }: { enabled?: boolean } = {}) {
 
 export function usePaymentMethods({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({ ...paymentMethodsQuery, enabled });
+}
+
+export const entryHintsQuery = queryOptions({
+  queryKey: financeKeys.entryHints(),
+  queryFn: getEntryHints,
+  staleTime: LOOKUP_STALE_MS,
+});
+
+/** Ordering hints for the Add sheet; a failure just means default order. */
+export function useEntryHints({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ ...entryHintsQuery, enabled, retry: false });
 }
 
 export function useTemplates({ enabled = true }: { enabled?: boolean } = {}) {

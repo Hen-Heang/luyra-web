@@ -447,3 +447,33 @@ export async function sumExpenseByDayForRange(
 // Recurring-expense grouping for subscription detection lives in
 // lib/finance/merchant-names.ts, over findExpensesSince — it needs the
 // user's merchant merges, which plain SQL grouping can't apply.
+
+// Entry hints for the Add sheet: which categories were used most recently
+// (per type) and which payment method is used most for expenses, over the
+// last 90 days. Ids only — no amounts or descriptions.
+export async function findEntryHints(
+  userId: string
+): Promise<{ recent: { type: "income" | "expense"; category_id: string }[]; frequentPaymentMethodId: string | null }> {
+  const [recent, frequent] = await Promise.all([
+    (async () =>
+      (await sql`
+      select type, category_id::text as category_id
+      from finance_transactions
+      where user_id = ${userId} and category_id is not null and created_at > now() - interval '90 days'
+      group by type, category_id
+      order by max(created_at) desc
+      limit 40
+    `) as { type: "income" | "expense"; category_id: string }[])(),
+    (async () =>
+      (await sql`
+      select payment_method_id::text as id
+      from finance_transactions
+      where user_id = ${userId} and type = 'expense' and payment_method_id is not null
+        and created_at > now() - interval '90 days'
+      group by payment_method_id
+      order by count(*) desc, max(created_at) desc
+      limit 1
+    `) as { id: string }[])(),
+  ]);
+  return { recent, frequentPaymentMethodId: frequent[0]?.id ?? null };
+}

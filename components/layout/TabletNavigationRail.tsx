@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { NavIconRow } from "@/components/layout/NavItem";
-import { accountItem, financeItem, getActiveNavItem, primaryNavItems } from "@/lib/navigation";
+import { financeItem, getActivePrimaryItem, isNavigationItemActive, primaryNavItems, settingsItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { ProfileMenu } from "./ProfileMenu";
@@ -16,7 +16,7 @@ export const RAIL_WIDTH = 80;
  * used at these widths.
  */
 export function TabletNavigationRail({ pathname, className }: { pathname: string; className?: string }) {
-  const activeItem = getActiveNavItem(pathname);
+  const activeItem = getActivePrimaryItem(pathname);
 
   return (
     <aside
@@ -30,7 +30,7 @@ export function TabletNavigationRail({ pathname, className }: { pathname: string
           aria-label="Luyra home"
           className="flex size-11 items-center justify-center rounded-lg bg-primary/10 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Image src="/luyra-mark-v2.png" alt="" width={44} height={44} className="size-7" priority />
+          <Image src="/luyra-mark-v2.png" alt="" width={44} height={44} className="size-10 rounded-lg" priority />
         </Link>
       </div>
 
@@ -43,7 +43,7 @@ export function TabletNavigationRail({ pathname, className }: { pathname: string
       </nav>
 
       <div className="space-y-1 border-t border-border px-2 py-3">
-        <NavIconRow item={accountItem} showLabel active={activeItem?.id === accountItem.id} />
+        <NavIconRow item={settingsItem} showLabel active={isNavigationItemActive({ pathname, item: settingsItem })} />
         <ProfileMenu collapsed side="right" />
       </div>
     </aside>

@@ -6,7 +6,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { NavIconRow, NavRow } from "@/components/layout/NavItem";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { accountItem, financeItem, getActiveNavItem, primaryNavItems } from "@/lib/navigation";
+import { financeItem, getActivePrimaryItem, isNavigationItemActive, primaryNavItems, settingsItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { ProfileMenu } from "./ProfileMenu";
@@ -25,7 +25,7 @@ export function DesktopSidebar({
   onToggleCollapsed: () => void;
   className?: string;
 }) {
-  const activeItem = getActiveNavItem(pathname);
+  const activeItem = getActivePrimaryItem(pathname);
 
   return (
     <aside
@@ -41,7 +41,7 @@ export function DesktopSidebar({
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Image src="/luyra-mark-v2.png" alt="" width={36} height={36} className="size-6" priority />
+            <Image src="/luyra-mark-v2.png" alt="" width={36} height={36} className="size-9 rounded-lg" priority />
           </span>
           {!collapsed && (
             <span className="min-w-0">
@@ -83,9 +83,9 @@ export function DesktopSidebar({
       {/* Account + profile menu */}
       <div className="space-y-1 border-t border-border px-3 py-3">
         {collapsed ? (
-          <NavIconRow item={accountItem} active={activeItem?.id === accountItem.id} />
+          <NavIconRow item={settingsItem} active={isNavigationItemActive({ pathname, item: settingsItem })} />
         ) : (
-          <NavRow item={accountItem} active={activeItem?.id === accountItem.id} />
+          <NavRow item={settingsItem} active={isNavigationItemActive({ pathname, item: settingsItem })} />
         )}
         <ProfileMenu collapsed={collapsed} />
       </div>

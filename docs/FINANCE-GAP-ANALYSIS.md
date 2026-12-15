@@ -1,5 +1,7 @@
 # Finance gap analysis
 
+> **Historical (written before 2026-11-25).** References to Luyra's "Neon tables" now mean the `luyra` schema in Supabase `money-flow`. Current plan: [RESTART-PLAN.md](RESTART-PLAN.md).
+
 Audit date: 2026-08-26.
 
 Direction of this audit: what the `money-flow` reference checkout

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Luyra is the active installable product while the broader Hengo modules are paused.
+// Luyra is a standalone personal finance app; the manifest describes only finance.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Luyra",
@@ -15,9 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["finance", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
       { name: "Overview", short_name: "Overview", url: "/finance", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

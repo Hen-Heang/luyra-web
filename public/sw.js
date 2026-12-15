@@ -10,7 +10,7 @@
 //
 // Bumping these names makes `activate` delete every older cache, which purges
 // any page responses an earlier worker version stored.
-const STATIC_CACHE = "luyra-static-v3";
+const STATIC_CACHE = "luyra-static-v4";
 // Keep in sync with OFFLINE_API_CACHE in lib/pwa-cache.ts (cleared on sign-out).
 const API_CACHE = "luyra-api-v3";
 const CURRENT_CACHES = [STATIC_CACHE, API_CACHE];
@@ -19,6 +19,9 @@ const CURRENT_CACHES = [STATIC_CACHE, API_CACHE];
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/maskable-192.png",
+  "/icons/maskable-512.png",
+  "/icons/badge-96.png",
   "/manifest.webmanifest",
 ];
 
@@ -109,7 +112,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
       ...options,
     })
   );
