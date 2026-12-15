@@ -23,7 +23,7 @@ import type { CreateTransactionInput } from "@/lib/validation/finance";
  * center Add button opens it (via `openQuickAdd()`); on tablet/desktop a
  * floating button at the window's bottom-right does.
  */
-export function QuickAddTransaction() {
+export function QuickAddTransaction({ hideButton = false }: { hideButton?: boolean }) {
   const [open, setOpen] = useState(false);
   // Fetched on first open, then served from the shared cache. If a lookup
   // fails the sheet still works with an empty picker; reopening retries.
@@ -51,6 +51,7 @@ export function QuickAddTransaction() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Add transaction"
+        hidden={hideButton}
         className="fixed right-6 bottom-6 z-40 hidden size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/15 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:flex"
       >
         <Plus className="size-5.5" strokeWidth={2.4} aria-hidden />
