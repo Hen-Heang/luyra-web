@@ -31,6 +31,6 @@ export const config = {
   // under /.well-known/workflow/ are excluded too — the SDK POSTs to them to
   // drive workflow execution, and proxying those requests breaks the run.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|\\.well-known/workflow/|icon\\.png|manifest.webmanifest|icons|sw.js|api|luyra-mark-v2\\.png|luyra-logo\\.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|apple-touch-icon\\.png$|\\.well-known/workflow/|icon\\.png|manifest.webmanifest|icons|sw.js|api|luyra-mark-v2\\.png|luyra-logo\\.png).*)",
   ],
 };
