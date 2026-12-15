@@ -586,7 +586,7 @@ function RecentActivity({ transactions }: { transactions: Transaction[] }) {
               <p className="truncate text-sm font-semibold">{transaction.description || "Untitled transaction"}</p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{transaction.categoryName || (transaction.type === "income" ? "Income" : "Uncategorized")} · {formatTransactionDate(transaction)}</p>
             </div>
-            <p className={cn("max-w-[48%] shrink-0 [overflow-wrap:anywhere] text-right font-mono text-xs font-semibold tracking-tight tabular-nums xs:text-sm", transaction.type === "income" ? "text-success" : "text-foreground")}>{transactionAmount(transaction)}</p>
+            <p className={cn("max-w-[48%] shrink-0 [overflow-wrap:anywhere] text-right font-mono text-xs font-semibold tracking-tight tabular-nums xs:text-sm", transaction.type === "income" ? "text-success" : "text-foreground")}><AmountText value={transactionAmount(transaction)} /></p>
           </Link>
         ))}
       </div>

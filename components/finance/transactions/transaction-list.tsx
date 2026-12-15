@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, ListChecks, Plus, ReceiptText, Repeat, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FinanceEmptyState, FinanceErrorState, MonthSelector } from "@/components/finance/ui/finance-primitives";
+import { AmountText, FinanceEmptyState, FinanceErrorState, MonthSelector } from "@/components/finance/ui/finance-primitives";
 import { TransactionRow } from "@/components/finance/transactions/transaction-row";
 import { TransactionSheet } from "@/components/finance/transactions/transaction-sheet";
 import { DeleteTransactionDialog } from "@/components/finance/transactions/delete-transaction-dialog";
@@ -233,7 +233,7 @@ export function TransactionList() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <MonthSelector
           label={monthLabel(monthOffset)}
           onPrevious={() => setMonthOffset((offset) => offset - 1)}
@@ -268,9 +268,11 @@ export function TransactionList() {
             <Repeat />
             <span className="hidden sm:inline">Recurring</span>
           </Button>
-          <Button size="sm" className="min-h-11 px-3" onClick={() => setSheet({ mode: "create" })} aria-label="Add transaction">
+          {/* Phones add from the bottom bar's centre button; a second Add here
+              only crowded the month selector. */}
+          <Button size="sm" className="hidden min-h-11 px-3 md:inline-flex" onClick={() => setSheet({ mode: "create" })} aria-label="Add transaction">
             <Plus />
-            <span className="hidden min-[400px]:inline">Add transaction</span>
+            <span>Add transaction</span>
           </Button>
         </div>
       </div>
@@ -436,8 +438,8 @@ export function TransactionList() {
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 py-1.5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{dateHeading(date)}</p>
                 <div className="flex gap-3 text-xs font-semibold tabular-nums">
-                  {incomeKrw > 0 && <span className="text-success">+{krw.format(incomeKrw)}</span>}
-                  {expenseKrw > 0 && <span className="text-foreground">−{krw.format(expenseKrw)}</span>}
+                  {incomeKrw > 0 && <span className="text-success"><AmountText value={`+${krw.format(incomeKrw)}`} /></span>}
+                  {expenseKrw > 0 && <span className="text-foreground"><AmountText value={`−${krw.format(expenseKrw)}`} /></span>}
                 </div>
               </div>
               <div className="overflow-hidden rounded-2xl border bg-card">

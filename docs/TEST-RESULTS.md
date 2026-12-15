@@ -51,6 +51,34 @@ Fixed as a result:
   `/_next/static` chunks cache-first, so local edits didn't show up. It now
   registers in production only and removes a leftover worker in development.
 
+## iPhone 15 Pro Max size and popups (2026-12-15)
+
+Same method (temporary page, synthetic data; this time the app's API calls
+were answered with synthetic data so the screens and popups loaded as in
+use), at 430 × 932 CSS px plus the earlier widths, now including
+Transactions.
+
+| Check | Result |
+| --- | --- |
+| Home, Transactions, Budget, Subscriptions at 320–1440 and 430 px | no horizontal scroll, nothing clipped |
+| Add and Edit sheets | full screen, scroll inside, Cancel/Save pinned at the bottom |
+| Recurring sheet, row action menu, delete confirmation, account menu | inside the screen; all targets 44 px tall |
+
+Fixed as a result:
+
+- Transactions header: the "Add transaction" button ran 42 px off the
+  screen at 430 px, and the month label wrapped onto two lines up to 390 px.
+  On phones the header no longer repeats Add (the bottom bar's centre
+  button does it), and the month label never wraps.
+- "−₩5,800" read as struck through: the minus lines up with ₩'s two bars.
+  Signed amounts in rows, day totals, recent activity and recurring rules
+  now go through `AmountText`, which leaves a small gap after the sign.
+
+Not checkable in a desktop browser: safe areas (Dynamic Island, home
+indicator). The app has no `viewport-fit=cover`, so its
+`env(safe-area-inset-*)` padding resolves to 0 on iPhone. Check the
+installed app on a real iPhone before changing it.
+
 ## Not tested here (manual or later)
 
 - Transactions and Reports (Trends, Monthly review) screens were not in the

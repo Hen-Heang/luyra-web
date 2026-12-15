@@ -19,6 +19,8 @@ const TONE_STYLES: Record<FinanceTone, { icon: string; value: string; surface: s
  * glyph is twice the mono cell and whose ink overshoots its own advance — at
  * display sizes that lands on top of the first digit. Giving the symbol its own
  * box with normal tracking and a little trailing room absorbs the overshoot.
+ * A sign gets a small gap before ₩: the minus sits at the height
+ * of ₩'s two bars, so "−₩5,800" read as one struck-through line.
  * Values with no leading symbol (percentages, counts) pass through untouched.
  */
 export function AmountText({ value }: { value: string }) {
@@ -26,7 +28,7 @@ export function AmountText({ value }: { value: string }) {
   if (!parts) return <>{value}</>;
   return (
     <>
-      {parts.sign}
+      {parts.sign && <span className="mr-[0.2em]">{parts.sign}</span>}
       <span className="pr-[max(0.08em,3.5px)] font-sans tracking-normal">{parts.symbol}</span>
       {parts.digits}
     </>
@@ -138,7 +140,7 @@ export function MonthSelector({ label, onPrevious, onNext, nextDisabled, ariaLab
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
       </button>
-      <span className="min-w-28 px-1 text-center text-sm font-semibold tabular-nums sm:min-w-32 sm:px-2">{label}</span>
+      <span className="min-w-28 whitespace-nowrap px-1 text-center text-sm font-semibold tabular-nums sm:min-w-32 sm:px-2">{label}</span>
       <button
         type="button"
         onClick={onNext}

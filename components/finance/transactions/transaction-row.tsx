@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CategoryIcon } from "@/components/finance/ui/finance-primitives";
+import { AmountText, CategoryIcon } from "@/components/finance/ui/finance-primitives";
 import { krw, usd } from "@/lib/finance-format";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/types/finance";
@@ -71,8 +71,7 @@ export function TransactionRow({
               isIncome ? "text-success" : "text-foreground"
             )}
           >
-            {isIncome ? "+" : "−"}
-            {krw.format(transaction.amountKrw)}
+            <AmountText value={`${isIncome ? "+" : "−"}${krw.format(transaction.amountKrw)}`} />
           </p>
         </div>
 
