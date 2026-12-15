@@ -21,7 +21,7 @@ Status: ✅ done on `feature/luyra-v2-standalone` · ⏳ proposed · ⛔ needs a
 | Auth (Supabase, reset, security page) | LW, HL | LW | Keep | ✅ | Unauthenticated `/finance/*` redirects to `/login`; API returns 401 |
 | Account isolation | LW, HW, HA (composite FKs) | HW guard + HA FKs | Merge | ✅ guard / ⏳ FKs | Foreign category/payment-method id → 422 on every write (`finance-write-ownership.test.ts`) |
 | Home / dashboard | LW, HW | HW display rules on LW | Merge | ✅ | One defined hero number; savings rate "too early" before day 7; budget headline by total |
-| Add transaction | LW (sheet + templates + amount keypad), HW, MF | LW | Improve | ✅ partial | Center Add button on mobile; duplicate submit dropped (`submit-lock.test.ts`) |
+| Add transaction | LW (sheet + templates + amount keypad), HW, MF | LW | Improve | ✅ | Center Add button on mobile; recent categories first, most-used payment method preselected, today by default; duplicate submit dropped (`submit-lock.test.ts`, `entry-hints.test.ts`) |
 | History, daily groups + totals | LW, HW | LW (already grouped) | Keep | ✅ | Each day shows income/expense totals |
 | Edit / delete, bulk actions | LW, HW | LW | Keep | ✅ | Bulk recategorize checks ownership and type |
 | Categories, payment methods | LW, HW, MF | LW | Keep | ✅ | Case-insensitive unique names per user |
@@ -41,7 +41,7 @@ Status: ✅ done on `feature/luyra-v2-standalone` · ⏳ proposed · ⛔ needs a
 | Exchange rates | LW, HW | LW | Keep | ✅ | Fallback rate flagged; past entries never re-rated |
 | Templates | LW, HW | LW | Merge into quick add | ✅ | Templates shown above the amount in the Add sheet |
 | 50/30/20 health | LW | LW | Move to Budget | ✅ | Shown under Budget, removed from Home |
-| Next-month planning | LW | LW | Keep (in Monthly review) | ⏳ move to Budget | Plan applies only categories from the computed plan |
+| Next-month planning | LW | LW | Show on Budget (also kept in Monthly review) | ✅ | Plan applies only categories from the computed plan; nothing changes until confirmed |
 
 ## P2
 

@@ -10,6 +10,7 @@ import { BudgetSummary } from "@/components/finance/budgets/budget-summary";
 import { BudgetSheet } from "@/components/finance/budgets/budget-sheet";
 import { DeleteBudgetDialog } from "@/components/finance/budgets/delete-budget-dialog";
 import { BudgetRulesSection } from "@/components/finance/budgets/budget-rules-section";
+import { BudgetPlanSection } from "@/components/finance/budgets/budget-plan-section";
 import { monthBounds, monthKey, monthLabel } from "@/lib/finance-month";
 import { deleteBudget, upsertBudget } from "@/lib/api/finance";
 import { budgetsQuery, useInvalidateAfter } from "@/lib/query/finance-queries";
@@ -148,6 +149,8 @@ export function BudgetList() {
               </div>
             )}
           </FinanceSection>
+
+          {monthOffset === 0 && <BudgetPlanSection />}
 
           <BudgetRulesSection month={monthKey(monthOffset)} />
         </>
