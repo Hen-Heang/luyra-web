@@ -4,6 +4,7 @@ import { computeBudgetPerformance } from "@/lib/services/finance-budget-service"
 import { getReviewSummary, monthBounds } from "@/lib/services/finance-analytics-service";
 import { getSavingsProgress } from "@/lib/services/finance-savings-service";
 import { listDetectedSubscriptions } from "@/lib/services/finance-subscription-service";
+import { subscriptionTotals } from "@/lib/finance/subscriptions-display";
 import type { MonthlyReport, ReportCategoryAmount, WeeklySummary } from "@/types/finance";
 
 function seoulToday(): string {
@@ -23,7 +24,7 @@ function percentChange(current: number, previous: number): number | null {
 
 async function getSubscriptionsMonthlyKrw(userId: string): Promise<number> {
   const subscriptions = await listDetectedSubscriptions(userId);
-  return subscriptions.filter((s) => s.status !== "cancelled").reduce((sum, s) => sum + Math.round(s.estimatedYearlyCostKrw / 12), 0);
+  return subscriptionTotals(subscriptions).monthlyKrw;
 }
 
 // The trailing 7 days ending yesterday (Asia/Seoul), not a Mon-Sun calendar

@@ -11,19 +11,10 @@ import { CategoryIcon } from "@/components/finance/ui/finance-primitives";
 import { SUBSCRIPTION_STATUS_META } from "@/components/finance/subscriptions/subscription-status";
 import { krw } from "@/lib/finance-format";
 import { cn } from "@/lib/utils";
+import { formatLastCharge, SUBSCRIPTION_FREQUENCY_LABEL } from "@/lib/finance/subscriptions-display";
 import type { DetectedSubscription, SubscriptionStatus } from "@/types/finance";
 
 const STATUS_OPTIONS: SubscriptionStatus[] = ["keep", "review", "plan_to_cancel", "cancelled"];
-
-const FREQUENCY_LABEL: Record<DetectedSubscription["frequency"], string> = {
-  monthly: "Monthly",
-  yearly: "Yearly",
-  irregular: "Irregular",
-};
-
-function formatLastCharge(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
 
 export function SubscriptionCard({
   subscription,
@@ -45,7 +36,7 @@ export function SubscriptionCard({
         <div className="min-w-0 flex-1">
           <p className={cn("truncate text-sm font-semibold", cancelled && "line-through")}>{subscription.name}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {FREQUENCY_LABEL[subscription.frequency]} · Last charge {formatLastCharge(subscription.lastPaymentDate)}
+            {SUBSCRIPTION_FREQUENCY_LABEL[subscription.frequency]} · Last charge {formatLastCharge(subscription.lastPaymentDate)}
             {subscription.categoryName ? ` · ${subscription.categoryName}` : ""}
           </p>
         </div>

@@ -6,6 +6,8 @@ import { FinanceEmptyState, FinanceErrorState, FinanceMetricGrid, FinanceSection
 import { SubscriptionsSummary } from "@/components/finance/subscriptions/subscriptions-summary";
 import { SubscriptionCard } from "@/components/finance/subscriptions/subscription-card";
 import { MerchantNamesSection } from "@/components/finance/subscriptions/merchant-names-section";
+import { PossibleRecurring } from "@/components/finance/subscriptions/possible-recurring";
+import { sortSubscriptions, splitSubscriptions } from "@/lib/finance/subscriptions-display";
 import { listDetectedSubscriptions, setSubscriptionStatus } from "@/lib/api/finance";
 import type { DetectedSubscription, SubscriptionStatus } from "@/types/finance";
 
@@ -69,11 +71,8 @@ export function SubscriptionsView() {
     }
   }
 
-  const sorted = [...subscriptions].sort((a, b) => {
-    const aCancelled = a.status === "cancelled" ? 1 : 0;
-    const bCancelled = b.status === "cancelled" ? 1 : 0;
-    return aCancelled - bCancelled;
-  });
+  const { confirmed, possible } = splitSubscriptions(subscriptions);
+  const sorted = sortSubscriptions(confirmed);
 
   return (
     <div className="space-y-6">
@@ -90,7 +89,7 @@ export function SubscriptionsView() {
         <FinanceEmptyState
           icon={Repeat}
           title="No recurring payments found"
-          description="Once a payment repeats a couple of times, it shows up here."
+          description="Once a payment repeats on a steady schedule, it shows up here."
         />
       ) : (
         <>
@@ -114,6 +113,9 @@ export function SubscriptionsView() {
                   onStatusChange={(status) => updateStatus(subscription, status)}
                 />
               ))}
+            </div>
+            <div className="mt-4">
+              <PossibleRecurring items={possible} savingKey={savingKey} onStatusChange={updateStatus} />
             </div>
           </FinanceSection>
         </>
