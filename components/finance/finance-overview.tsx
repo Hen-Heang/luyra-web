@@ -39,7 +39,7 @@ import {
 } from "@/components/finance/ui/finance-primitives";
 import { BUDGET_STATUS_META, BUDGET_STATUS_TEXT_CLASS } from "@/components/finance/ui/budget-status";
 import { ApiError } from "@/lib/api/client";
-import { krw } from "@/lib/finance-format";
+import { krw, signedKrw } from "@/lib/finance-format";
 import { monthKey, monthLabel } from "@/lib/finance-month";
 import { overviewQuery } from "@/lib/query/finance-queries";
 import { budgetHeadlineStatus, NET_DEFINITION, savingsRateReadout } from "@/lib/finance/overview-display";
@@ -59,10 +59,6 @@ import type {
   Transaction,
 } from "@/types/finance";
 
-function signedAmount(value: number): string {
-  if (value > 0) return `+${krw.format(value)}`;
-  return krw.format(value);
-}
 
 function transactionAmount(transaction: Transaction): string {
   const prefix = transaction.type === "income" ? "+" : "−";
@@ -277,8 +273,8 @@ function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p id="net-cash-flow-title" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Net cash flow</p>
-          <p className={cn("mt-4 [overflow-wrap:anywhere] font-mono text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] tabular-nums", netTone)} title={signedAmount(totals.netCashFlowKrw)}>
-            <AmountText value={signedAmount(totals.netCashFlowKrw)} />
+          <p className={cn("mt-4 [overflow-wrap:anywhere] font-mono text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] tabular-nums", netTone)} title={signedKrw(totals.netCashFlowKrw)}>
+            <AmountText value={signedKrw(totals.netCashFlowKrw)} />
           </p>
           <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">{NET_DEFINITION}</p>
         </div>

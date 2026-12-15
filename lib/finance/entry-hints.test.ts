@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPaymentMethodId, EMPTY_ENTRY_HINTS, orderByRecentUse } from "@/lib/finance/entry-hints";
+import { collapsedCategories, defaultPaymentMethodId, EMPTY_ENTRY_HINTS, orderByRecentUse } from "@/lib/finance/entry-hints";
 
 const items = [{ id: "food" }, { id: "rent" }, { id: "cafe" }, { id: "taxi" }];
 
@@ -27,5 +27,25 @@ describe("defaultPaymentMethodId", () => {
     expect(defaultPaymentMethodId(methods, undefined)).toBe("m2");
     expect(defaultPaymentMethodId([{ id: "m1", name: "Cash" }], undefined)).toBe("");
     expect(defaultPaymentMethodId([], undefined)).toBe("");
+  });
+});
+
+describe("collapsedCategories", () => {
+  const many = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}` }));
+  it("shows everything, with nothing hidden, when the list is short", () => {
+    expect(collapsedCategories(items, "", 6)).toEqual({ visible: items, hiddenCount: 0 });
+  });
+  it("shows the first ones and counts the rest", () => {
+    const { visible, hiddenCount } = collapsedCategories(many, "", 6);
+    expect(visible.map((i) => i.id)).toEqual(["c0", "c1", "c2", "c3", "c4", "c5"]);
+    expect(hiddenCount).toBe(3);
+  });
+  it("keeps a selected category that sits further down visible", () => {
+    const { visible, hiddenCount } = collapsedCategories(many, "c8", 6);
+    expect(visible.map((i) => i.id)).toEqual(["c0", "c1", "c2", "c3", "c4", "c5", "c8"]);
+    expect(hiddenCount).toBe(2);
+  });
+  it("doesn't duplicate a selected category that is already shown", () => {
+    expect(collapsedCategories(many, "c1", 6).visible).toHaveLength(6);
   });
 });

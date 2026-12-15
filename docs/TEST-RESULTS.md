@@ -6,7 +6,7 @@ Run locally on 2026-12-15 (Windows, Node 26). All data in tests is synthetic.
 | --- | --- | --- | --- |
 | Lint | `npm run lint` | pass | **pass**, 0 warnings |
 | Types | `npx tsc --noEmit` | pass (after a build generates route types) | **pass** |
-| Unit tests | `npx vitest run` | 12 files, 130 tests | **25 files, 203 tests, all passed** |
+| Unit tests | `npx vitest run` | 12 files, 130 tests | **26 files, 210 tests, all passed** |
 | Build | `npm run build` | 55 pages | **pass**, 56 pages (adds `/api/v1/finance/summary`) |
 
 ## Regression coverage added
@@ -79,9 +79,28 @@ indicator). The app has no `viewport-fit=cover`, so its
 `env(safe-area-inset-*)` padding resolves to 0 on iPhone. Check the
 installed app on a real iPhone before changing it.
 
+## Reports and the Add sheet's categories (2026-12-15)
+
+Same method. Trends (analytics) and Monthly review at 320–1440 and 430 px.
+
+- Trends: at 390 px and narrower the Category distribution card was 393 px
+  wide in a 360 px column. The two-column grid had no column below `lg`,
+  so its single implicit column grew to the longest legend label; it now
+  uses `grid-cols-1`. Clean at every width afterwards.
+- Monthly review: plan rows squeezed category names to "Food & gro…" at
+  430 px. They now stack name over amounts until 640 px.
+- Signed deltas in Review ("Where spending changed", the plan) used Intl's
+  hyphen and touched ₩. A shared `signedKrw()` gives "+₩…"/"−₩…" and they
+  render through `AmountText`; Home's net cash flow uses it too.
+- Add sheet: the category picker was a capped box scrolling inside the
+  scrolling sheet, labelled "Scroll to see all" even when everything fit.
+  It now shows the 6 most relevant (recent first, plus the selected one)
+  with "Show all N" expanding in place; no inner scroll.
+
+The Transactions and Reports screens have now all been checked, so the
+"not in the browser check" line below is gone.
+
 ## Not tested here (manual or later)
 
-- Transactions and Reports (Trends, Monthly review) screens were not in the
-  browser check.
 - Component rendering (no React Testing Library in the project).
 - Database constraints (unique indexes, FKs) — need a disposable database.

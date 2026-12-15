@@ -33,3 +33,24 @@ export function defaultPaymentMethodId(methods: { id: string; name: string }[], 
   if (frequent && methods.some((method) => method.id === frequent)) return frequent;
   return methods.find((method) => method.name.trim().toLowerCase() === "bank")?.id ?? "";
 }
+
+/** How many categories the Add sheet shows before "Show all". */
+export const COLLAPSED_CATEGORY_COUNT = 6;
+
+/**
+ * The categories to show while the picker is collapsed: the first `limit`
+ * (already ordered recent-first), plus the selected one if it sits further
+ * down, so editing an entry never hides its own category. `hiddenCount` is
+ * what "Show all" would add.
+ */
+export function collapsedCategories<T extends { id: string }>(
+  ordered: T[],
+  selectedId: string,
+  limit = COLLAPSED_CATEGORY_COUNT
+): { visible: T[]; hiddenCount: number } {
+  if (ordered.length <= limit) return { visible: ordered, hiddenCount: 0 };
+  const visible = ordered.slice(0, limit);
+  const selected = selectedId ? ordered.find((item) => item.id === selectedId) : undefined;
+  if (selected && !visible.includes(selected)) visible.push(selected);
+  return { visible, hiddenCount: ordered.length - visible.length };
+}

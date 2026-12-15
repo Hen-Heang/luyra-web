@@ -4,6 +4,17 @@ export const krw = new Intl.NumberFormat("ko-KR", {
   maximumFractionDigits: 0,
 });
 
+/**
+ * A won amount with an explicit sign: "+₩1,000", "−₩1,000" (true minus,
+ * U+2212, matching the transaction rows; Intl would give a hyphen), "₩0".
+ * Render it through AmountText so the sign gets its gap before ₩.
+ */
+export function signedKrw(value: number): string {
+  if (value > 0) return `+${krw.format(value)}`;
+  if (value < 0) return `\u2212${krw.format(-value)}`;
+  return krw.format(0);
+}
+
 export const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",

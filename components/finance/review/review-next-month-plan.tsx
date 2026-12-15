@@ -11,20 +11,16 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { CategoryIcon, FinanceEmptyState } from "@/components/finance/ui/finance-primitives";
+import { AmountText, CategoryIcon, FinanceEmptyState } from "@/components/finance/ui/finance-primitives";
 import { ApiError } from "@/lib/api/client";
 import { applyBudgetPlan } from "@/lib/api/finance";
 import { monthKeyLabel } from "@/lib/finance-cron-time";
-import { krw } from "@/lib/finance-format";
+import { krw, signedKrw } from "@/lib/finance-format";
 import { useInvalidateAfter } from "@/lib/query/finance-queries";
 import type { BudgetRecommendation, NextMonthBudgetPlan } from "@/types/finance";
 
 function isChange(recommendation: BudgetRecommendation): boolean {
   return recommendation.recommendedBudgetKrw !== recommendation.currentBudgetKrw;
-}
-
-function signedKrw(value: number): string {
-  return `${value > 0 ? "+" : ""}${krw.format(value)}`;
 }
 
 // Nothing is written until the user selects budgets and confirms. The server
@@ -168,8 +164,10 @@ export function ReviewNextMonthPlan({
                   />
                   <CategoryIcon icon={rec.categoryIcon} color={rec.categoryColor} />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-col items-start gap-1 xs:flex-row xs:items-baseline xs:justify-between xs:gap-3">
-                      <span className="truncate text-sm font-semibold">{rec.categoryName}</span>
+                    {/* Checkbox and icon leave a phone ~270px, too little for the name and
+                        three amounts side by side, so they stack until sm. */}
+                    <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <span className="max-w-full truncate text-sm font-semibold">{rec.categoryName}</span>
                       <span className="font-mono text-sm tabular-nums">
                         {rec.currentBudgetKrw > 0 && changed && (
                           <span className="mr-2 text-muted-foreground line-through">{krw.format(rec.currentBudgetKrw)}</span>
@@ -177,7 +175,7 @@ export function ReviewNextMonthPlan({
                         <span className="font-semibold">{krw.format(rec.recommendedBudgetKrw)}</span>
                         {changed && (
                           <span className={`ml-1.5 text-xs ${delta < 0 ? "text-success" : "text-warning"}`}>
-                            {signedKrw(delta)}
+                            <AmountText value={signedKrw(delta)} />
                           </span>
                         )}
                       </span>

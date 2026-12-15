@@ -17,7 +17,7 @@ import { QUICK_AMOUNTS, groupAmount, sanitizeAmount } from "@/lib/finance/amount
 import { krw, usd } from "@/lib/finance-format";
 import { exchangeRateQuery } from "@/lib/query/finance-queries";
 import { createSubmitLock } from "@/lib/submit-lock";
-import { defaultPaymentMethodId, orderByRecentUse, type EntryHints } from "@/lib/finance/entry-hints";
+import { collapsedCategories, defaultPaymentMethodId, orderByRecentUse, type EntryHints } from "@/lib/finance/entry-hints";
 import { cn } from "@/lib/utils";
 import type { CreateTransactionInput, CreateTransactionTemplateInput } from "@/lib/validation/finance";
 import type { Category, Currency, PaymentMethod, Transaction, TransactionTemplate, TransactionType } from "@/types/finance";
@@ -132,6 +132,7 @@ function TransactionSheetFields({
     fallback: cachedRate?.fallback ?? false,
   });
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? "");
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [description, setDescription] = useState(transaction?.description ?? "");
   // Opens on typing, closes on pick or Escape — so suggestions don't show for
   // a pre-filled edit until the user actually changes the text.
@@ -172,6 +173,10 @@ function TransactionSheetFields({
     categories.filter((category) => category.type === type || category.type === "both"),
     entryHints?.recentCategoryIds[type] ?? []
   );
+  // Collapsed, the picker shows the usual few; "Show all" expands it in place.
+  // (It used to be a capped box that scrolled inside the scrolling sheet.)
+  const collapsed = collapsedCategories(availableCategories, categoryId);
+  const shownCategories = showAllCategories ? availableCategories : collapsed.visible;
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -498,14 +503,23 @@ function TransactionSheetFields({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
             <Label>Category</Label>
-            <span className="text-xs text-muted-foreground">Scroll to see all</span>
+            {(collapsed.hiddenCount > 0 || showAllCategories) && (
+              <button
+                type="button"
+                onClick={() => setShowAllCategories((open) => !open)}
+                aria-expanded={showAllCategories}
+                className="-my-2 min-h-11 rounded-md px-2 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {showAllCategories ? "Show fewer" : `Show all ${availableCategories.length}`}
+              </button>
+            )}
           </div>
           {availableCategories.length === 0 ? (
             <p className="text-xs text-muted-foreground">No {type} categories yet.</p>
           ) : (
-            <div className="max-h-44 overflow-y-auto overscroll-contain rounded-xl border bg-secondary/20 p-2" role="group" aria-label={`${type} categories`}>
+            <div className="rounded-xl border bg-secondary/20 p-2" role="group" aria-label={`${type} categories`}>
               <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-                {availableCategories.map((category) => (
+                {shownCategories.map((category) => (
                   <button
                     key={category.id}
                     type="button"

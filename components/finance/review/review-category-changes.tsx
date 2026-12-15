@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, Minus, TrendingUpDown } from "lucide-react";
-import { FinanceEmptyState } from "@/components/finance/ui/finance-primitives";
-import { krw } from "@/lib/finance-format";
+import { AmountText, FinanceEmptyState } from "@/components/finance/ui/finance-primitives";
+import { krw, signedKrw } from "@/lib/finance-format";
 import { cn } from "@/lib/utils";
 import type { CategoryComparison } from "@/types/finance";
 
@@ -31,7 +31,7 @@ export function ReviewCategoryChanges({ categoryComparison }: { categoryComparis
               </div>
               <span className={cn("flex max-w-full items-center gap-1 [overflow-wrap:anywhere] font-mono text-xs font-semibold tabular-nums", toneClass)}>
                 <Icon className="size-3.5" aria-hidden="true" />
-                {entry.deltaKrw === 0 ? "No change" : `${entry.deltaKrw > 0 ? "+" : ""}${krw.format(entry.deltaKrw)}`}
+                {entry.deltaKrw === 0 ? "No change" : <AmountText value={signedKrw(entry.deltaKrw)} />}
               </span>
             </div>
           );
