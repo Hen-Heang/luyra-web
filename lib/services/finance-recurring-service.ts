@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOwnedReferences } from "@/lib/services/finance-ownership";
 import { Errors } from "@/lib/errors";
 import { appDate } from "@/lib/finance-cron-time";
 import { krw, usd } from "@/lib/finance-format";
@@ -32,7 +33,8 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
-async function toWrite(input: RecurringRuleInput, today: string): Promise<RecurringRuleWrite> {
+async function toWrite(userId: string, input: RecurringRuleInput, today: string): Promise<RecurringRuleWrite> {
+  await assertOwnedReferences(userId, input);
   if (daysBetween(input.nextDate, today) > MAX_BACKFILL_DAYS) {
     throw Errors.validation(`The next date can be at most ${MAX_BACKFILL_DAYS} days in the past.`);
   }
@@ -146,7 +148,7 @@ export async function createRecurringRule(
   input: RecurringRuleInput
 ): Promise<{ rule: RecurringRule; appliedCount: number }> {
   const today = appDate();
-  const created = await createRuleRepo(userId, await toWrite(input, today));
+  const created = await createRuleRepo(userId, await toWrite(userId, input, today));
   const { applied } = await applyDue(today, userId);
   const appliedCount = (applied.get(userId) ?? []).reduce((sum, entry) => sum + entry.dates.length, 0);
   return { rule: (await findRuleById(created.id, userId)) ?? created, appliedCount };
@@ -160,7 +162,7 @@ export async function updateRecurringRule(
   const today = appDate();
   const existing = await findRuleById(id, userId);
   if (!existing) throw Errors.notFound("Recurring rule");
-  const write = await toWrite(input, today);
+  const write = await toWrite(userId, input, today);
   // A rule for the 31st currently sitting on a clamped Feb 28 must keep its
   // anchor when only the amount or note is edited; a new date re-anchors it.
   if (input.nextDate === existing.nextDate) write.anchorDay = existing.anchorDay;

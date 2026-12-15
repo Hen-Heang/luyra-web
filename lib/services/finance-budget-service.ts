@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOwnedReferences } from "@/lib/services/finance-ownership";
 import {
   deleteBudget as deleteBudgetRepo,
   findBudgetsByUser,
@@ -52,6 +53,7 @@ export async function listBudgetsForMonth(
 }
 
 export async function upsertBudget(userId: string, categoryId: string, amountKrw: number): Promise<void> {
+  await assertOwnedReferences(userId, { categoryId });
   await upsertBudgetRepo(userId, categoryId, amountKrw);
 }
 

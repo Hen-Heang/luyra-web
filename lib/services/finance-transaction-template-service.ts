@@ -1,4 +1,5 @@
 import "server-only";
+import { assertOwnedReferences } from "@/lib/services/finance-ownership";
 import { Errors } from "@/lib/errors";
 import {
   countTemplatesByUser,
@@ -18,6 +19,7 @@ export async function listTemplates(userId: string): Promise<TransactionTemplate
 }
 
 export async function addTemplate(userId: string, input: CreateTransactionTemplateInput): Promise<TransactionTemplate> {
+  await assertOwnedReferences(userId, input);
   const count = await countTemplatesByUser(userId);
   if (count >= MAX_TEMPLATES_PER_USER) {
     throw Errors.validation(`You can save up to ${MAX_TEMPLATES_PER_USER} templates. Delete one before adding another.`);

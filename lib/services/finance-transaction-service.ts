@@ -1,5 +1,6 @@
 import "server-only";
 import { Errors } from "@/lib/errors";
+import { assertOwnedReferences } from "@/lib/services/finance-ownership";
 import { findCategoryById } from "@/lib/repositories/finance-lookup-repository";
 import {
   createTransaction as createTransactionRepo,
@@ -41,10 +42,12 @@ export async function listTransactions(
 }
 
 export async function addTransaction(userId: string, input: CreateTransactionInput): Promise<Transaction> {
+  await assertOwnedReferences(userId, input);
   return createTransactionRepo(userId, toResolvedInput(input));
 }
 
 export async function editTransaction(userId: string, id: string, input: UpdateTransactionInput): Promise<Transaction> {
+  await assertOwnedReferences(userId, input);
   const transaction = await updateTransactionRepo(id, userId, toResolvedInput(input));
   if (!transaction) throw Errors.notFound("Transaction");
   return transaction;
