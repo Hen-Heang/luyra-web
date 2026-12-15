@@ -37,7 +37,7 @@ No commit changes the database schema or data.
 ## Production steps (each needs separate approval)
 
 1. Back up every finance store and test a restore.
-2. Choose the single database (D1).
+2. Choose the single database (D1). Done 2026-12-15: Supabase; steps in [CUTOVER-SUPABASE.md](./CUTOVER-SUPABASE.md).
 3. Append the missing rows (dry run shows append-only is enough) in a branch,
    re-run `scripts/reconcile/dry-run.mjs`, expect zero differences.
 4. Point luyra-web at it; make exactly one deployment own the crons.

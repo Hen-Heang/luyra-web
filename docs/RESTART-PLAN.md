@@ -17,7 +17,7 @@ starts only after the previous exit check passes and the owner approves it.
 | Mobile shell: Home, Transactions, Add, Budget, Reports | Done on branch |
 | Read-only H-Space summary endpoint (P4 contract) | Built, not deployed |
 | Reconciliation dry run (P2) | Done — snapshots are clean prefixes of live |
-| Choose the database (D1), backups (P1), copy, cutover | **Needs approval** |
+| Database chosen (D1): Supabase, 2026-12-15. Backups (P1), copy, cutover: [CUTOVER-SUPABASE.md](./CUTOVER-SUPABASE.md) | **Needs approval** |
 | Composite `(id, user_id)` FKs, idempotency keys, atomic report markers | Proposed |
 
 Goal: restart Luyra as the one clean, mobile-first personal finance app.
@@ -104,7 +104,7 @@ flowchart TB
 
 | Gate | Decision | Needed before |
 | --- | --- | --- |
-| D1 | Which database is the single finance store | Phase 2 |
+| D1 | Which database is the single finance store. **Decided 2026-12-15: Supabase** (see `CUTOVER-SUPABASE.md`) | Phase 2 |
 | D2 | Which notification channel(s) to keep: Telegram, Web Push, email | Phase 5 |
 | D3 | Archive the paused Hengo modules (goals, tasks, habits, today, learning) from this repo | Phase 5 |
 | D4 | Archive the AI Money Coach (paid API) | Phase 5 |
