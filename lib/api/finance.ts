@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import type { EntryHints } from "@/lib/finance/entry-hints";
 import type {
   ApplyBudgetPlanInput,
   BulkTransactionActionInput,
@@ -38,6 +39,10 @@ import type {
   TransactionType,
   WeeklySummary,
 } from "@/types/finance";
+
+export function getEntryHints(): Promise<EntryHints> {
+  return apiFetch<EntryHints>("/api/finance/entry-hints");
+}
 
 export function listCategories(): Promise<Category[]> {
   return apiFetch<Category[]>("/api/finance/categories");

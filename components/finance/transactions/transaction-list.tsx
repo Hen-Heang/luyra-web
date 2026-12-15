@@ -20,6 +20,7 @@ import { bulkTransactionAction, createTransaction, deleteTransaction, updateTran
 import {
   placeTransactionInLists,
   useCategories,
+  useEntryHints,
   usePaymentMethods,
   useTemplateActions,
   useTemplates,
@@ -110,6 +111,7 @@ export function TransactionList() {
   const { data: templates = [] } = useTemplates();
   const { saveTemplate, removeTemplate } = useTemplateActions();
   const [sheet, setSheet] = useState<{ mode: "create" | "edit"; transaction?: Transaction } | null>(null);
+  const { data: entryHints } = useEntryHints({ enabled: sheet?.mode === "create" });
   const queryClient = useQueryClient();
   const [recurringOpen, setRecurringOpen] = useState(false);
   // null = not selecting; otherwise the ids picked in selection mode.
@@ -487,6 +489,7 @@ export function TransactionList() {
         onSave={handleSave}
         onSaveTemplate={saveTemplate}
         onDeleteTemplate={removeTemplate}
+        entryHints={entryHints}
       />
 
       <RecurringSheet

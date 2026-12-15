@@ -11,6 +11,7 @@ import { QUICK_ADD_EVENT } from "@/lib/quick-add";
 import {
   placeTransactionInLists,
   useCategories,
+  useEntryHints,
   usePaymentMethods,
   useTemplateActions,
   useTemplates,
@@ -29,6 +30,7 @@ export function QuickAddTransaction() {
   const { data: categories = [] } = useCategories({ enabled: open });
   const { data: paymentMethods = [] } = usePaymentMethods({ enabled: open });
   const { data: templates = [] } = useTemplates({ enabled: open });
+  const { data: entryHints } = useEntryHints({ enabled: open });
   const { saveTemplate, removeTemplate } = useTemplateActions();
   const queryClient = useQueryClient();
 
@@ -64,6 +66,7 @@ export function QuickAddTransaction() {
         onSave={handleSave}
         onSaveTemplate={saveTemplate}
         onDeleteTemplate={removeTemplate}
+        entryHints={entryHints}
       />
     </>
   );

@@ -6,6 +6,7 @@ import {
   createTransaction as createTransactionRepo,
   deleteTransaction as deleteTransactionRepo,
   deleteTransactionsByIds,
+  findEntryHints,
   findDescriptionSuggestions,
   findTransactionsByUser,
   findTransactionTypesByIds,
@@ -16,6 +17,7 @@ import {
   type TransactionQuery,
 } from "@/lib/repositories/finance-transaction-repository";
 import type { BulkTransactionActionInput, CreateTransactionInput, UpdateTransactionInput } from "@/lib/validation/finance";
+import type { EntryHints } from "@/lib/finance/entry-hints";
 import type { Transaction, TransactionType } from "@/types/finance";
 
 // The one place amountKrw is computed for a foreign-currency entry — never
@@ -96,4 +98,15 @@ export async function suggestDescriptions(
   type?: TransactionType
 ): Promise<DescriptionSuggestionRow[]> {
   return findDescriptionSuggestions(userId, query, type, SUGGESTION_LIMIT);
+}
+
+export async function getEntryHints(userId: string): Promise<EntryHints> {
+  const { recent, frequentPaymentMethodId } = await findEntryHints(userId);
+  return {
+    recentCategoryIds: {
+      income: recent.filter((row) => row.type === "income").map((row) => row.category_id),
+      expense: recent.filter((row) => row.type === "expense").map((row) => row.category_id),
+    },
+    frequentPaymentMethodId,
+  };
 }

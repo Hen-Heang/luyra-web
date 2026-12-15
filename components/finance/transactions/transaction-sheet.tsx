@@ -17,6 +17,7 @@ import { QUICK_AMOUNTS, groupAmount, sanitizeAmount } from "@/lib/finance/amount
 import { krw, usd } from "@/lib/finance-format";
 import { exchangeRateQuery } from "@/lib/query/finance-queries";
 import { createSubmitLock } from "@/lib/submit-lock";
+import { defaultPaymentMethodId, orderByRecentUse, type EntryHints } from "@/lib/finance/entry-hints";
 import { cn } from "@/lib/utils";
 import type { CreateTransactionInput, CreateTransactionTemplateInput } from "@/lib/validation/finance";
 import type { Category, Currency, PaymentMethod, Transaction, TransactionTemplate, TransactionType } from "@/types/finance";
@@ -44,12 +45,15 @@ export function TransactionSheet({
   onSave,
   onSaveTemplate,
   onDeleteTemplate,
+  entryHints,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
+  /** Recent categories / most-used payment method; optional ordering hints. */
+  entryHints?: EntryHints;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (input: CreateTransactionInput) => Promise<void>;
@@ -76,6 +80,7 @@ export function TransactionSheet({
             onSave={onSave}
             onSaveTemplate={onSaveTemplate}
             onDeleteTemplate={onDeleteTemplate}
+            entryHints={entryHints}
             onOpenChange={onOpenChange}
           />
         )}
@@ -94,9 +99,11 @@ function TransactionSheetFields({
   onSaveTemplate,
   onDeleteTemplate,
   onOpenChange,
+  entryHints,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
+  entryHints?: EntryHints;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
@@ -130,12 +137,13 @@ function TransactionSheetFields({
   // a pre-filled edit until the user actually changes the text.
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [date, setDate] = useState(transaction?.date ?? localToday());
-  // New transactions default to "Bank" — the most common way spending is paid.
-  const [paymentMethodId, setPaymentMethodId] = useState(
-    transaction
-      ? (transaction.paymentMethodId ?? "")
-      : (paymentMethods.find((method) => method.name.trim().toLowerCase() === "bank")?.id ?? "")
+  // Null until the user (or a template/suggestion) picks one. Until then a new
+  // entry uses the most-used method (else "Bank"), derived on every render so
+  // it still applies when the lookups arrive after the sheet opened.
+  const [paymentMethodChoice, setPaymentMethodId] = useState<string | null>(
+    transaction ? (transaction.paymentMethodId ?? "") : null
   );
+  const paymentMethodId = paymentMethodChoice ?? defaultPaymentMethodId(paymentMethods, entryHints);
   const [note, setNote] = useState(transaction?.note ?? "");
   // The note field stays tucked behind a link until it's wanted.
   const [noteOpen, setNoteOpen] = useState(note !== "");
@@ -159,7 +167,11 @@ function TransactionSheetFields({
   const previewKrw = currency === "USD" && hasValidAmount && hasValidRate ? Math.round(parsedAmount * parsedExchangeRate) : null;
   const previewUsd = currency === "KRW" && hasValidAmount && hasValidRate ? parsedAmount / parsedExchangeRate : null;
 
-  const availableCategories = categories.filter((category) => category.type === type || category.type === "both");
+  // Recently used categories first, so the usual pick is in the first row.
+  const availableCategories = orderByRecentUse(
+    categories.filter((category) => category.type === type || category.type === "both"),
+    entryHints?.recentCategoryIds[type] ?? []
+  );
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -493,23 +505,6 @@ function TransactionSheetFields({
           ) : (
             <div className="max-h-44 overflow-y-auto overscroll-contain rounded-xl border bg-secondary/20 p-2" role="group" aria-label={`${type} categories`}>
               <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setCategoryId("")}
-                  aria-pressed={categoryId === ""}
-                  className={cn(
-                    "flex min-h-12 min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98]",
-                    categoryId === ""
-                      ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20"
-                      : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  )}
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                    <WalletCards className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">No category</span>
-                  {categoryId === "" && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
-                </button>
                 {availableCategories.map((category) => (
                   <button
                     key={category.id}
@@ -528,6 +523,23 @@ function TransactionSheetFields({
                     {categoryId === category.id && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setCategoryId("")}
+                  aria-pressed={categoryId === ""}
+                  className={cn(
+                    "flex min-h-12 min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98]",
+                    categoryId === ""
+                      ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20"
+                      : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                >
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                    <WalletCards className="size-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">No category</span>
+                  {categoryId === "" && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                </button>
               </div>
             </div>
           )}
