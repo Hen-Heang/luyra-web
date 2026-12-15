@@ -10,10 +10,16 @@ live in the private notes, not in this public repo.
 
 | Store | Role today |
 | --- | --- |
-| H-Space Neon database `luyra` | **Live** — where entries are being logged |
-| Supabase project, schema `luyra` | What luyra-web is configured against; a snapshot |
+| H-Space Neon database `luyra` | **Live**, written by H-Space `/finance` (`FINANCE_DATABASE_URL`). Most entries since late November were made here |
+| Supabase project, schema `luyra` | **Live**, written by luyra-web production since 2026-11-25 (PR #44, after Neon's free-plan compute ran out), connecting as `luyra_app` through the pooler |
 | Neon project `luyra` | Older snapshot |
 | Supabase `public` schema (money-flow) | Archived legacy app |
+
+Both live stores take writes, so they drift apart again unless one is
+retired. Entries made in luyra-web go to Supabase; entries made in H-Space
+`/finance` go to Neon. On 2026-12-15 the owner had the transactions that
+existed only in Neon appended to Supabase (append-only, verified equal
+afterwards). That is a one-time catch-up, not a sync.
 
 ## Method
 
