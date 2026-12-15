@@ -79,10 +79,11 @@ flowchart TD
 
 ## Check before step 2
 
-- **User ids.** Luyra's finance rows are keyed by the signed-in Supabase Auth
-  user id. Confirm the id Luyra production signs you in with is the one the
-  finance rows use, for example by signing in and checking that Home shows
-  your history. An earlier lookup in a different Supabase Auth project
-  returned a different id, so make sure the right project is the one in use.
+- **User ids (checked 2026-12-15, read-only).** Luyra keys finance rows by
+  the signed-in user id and mirrors it into `luyra.users` on first sign-in.
+  The finance rows and the mirrored user share one id, and no user row exists
+  for the id seen earlier in a different Supabase Auth project, so Luyra has
+  never signed in under that other id. Still worth one look: sign in and
+  check that Home shows your history.
 - **Exchange rates** are fetched separately in each store and are not copied;
   stored transactions keep their own rate, so totals are unaffected.
