@@ -30,36 +30,27 @@ export function SubscriptionCard({
   const cancelled = subscription.status === "cancelled";
 
   return (
-    <div className={cn("rounded-2xl border bg-card p-4", cancelled && "opacity-70")}>
-      <div className="flex items-start gap-3">
-        <CategoryIcon icon={subscription.categoryIcon} color={subscription.categoryColor} />
-        <div className="min-w-0 flex-1">
-          <p className={cn("truncate text-sm font-semibold", cancelled && "line-through")}>{subscription.name}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {SUBSCRIPTION_FREQUENCY_LABEL[subscription.frequency]} · Last charge {formatLastCharge(subscription.lastPaymentDate)}
-            {subscription.categoryName ? ` · ${subscription.categoryName}` : ""}
+    <li className={cn("flex items-center gap-3 px-3 py-3 sm:px-4", cancelled && "opacity-70")}>
+      <CategoryIcon icon={subscription.categoryIcon} color={subscription.categoryColor} className="size-9 text-base" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className={cn("min-w-0 truncate text-sm font-medium", cancelled && "line-through")}>{subscription.name}</p>
+          <p className="money shrink-0 whitespace-nowrap text-sm font-semibold">{krw.format(subscription.latestAmountKrw)}</p>
+        </div>
+        <div className="mt-0.5 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-xs text-muted-foreground" title={`Average ${krw.format(subscription.averageAmountKrw)} · estimated ${krw.format(subscription.estimatedYearlyCostKrw)} a year`}>
+            {SUBSCRIPTION_FREQUENCY_LABEL[subscription.frequency]} · Last {formatLastCharge(subscription.lastPaymentDate)}
+            <span className="hidden sm:inline"> · Est. {krw.format(subscription.estimatedYearlyCostKrw)}/yr</span>
           </p>
-        </div>
-        <div className="max-w-[45%] shrink-0 text-right">
-          <p className="[overflow-wrap:anywhere] money text-xs font-semibold tabular-nums xs:text-sm">{krw.format(subscription.latestAmountKrw)}</p>
-          <p className="text-xs text-muted-foreground">latest</p>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          Avg {krw.format(subscription.averageAmountKrw)} · Est. {krw.format(subscription.estimatedYearlyCostKrw)}/yr
-        </p>
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               disabled={saving}
               className={cn(
-                "flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-50 sm:min-h-9",
+                "-my-2 -mr-1 flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors disabled:opacity-50",
                 status.textClass,
-                "border-current/25 hover:bg-secondary active:bg-secondary"
+                "hover:bg-secondary active:bg-secondary"
               )}
               aria-label={`Change status for ${subscription.name}, currently ${status.label}`}
             >
@@ -81,7 +72,8 @@ export function SubscriptionCard({
             })}
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
-    </div>
+    </li>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Repeat } from "lucide-react";
-import { FinanceEmptyState, FinanceErrorState, FinanceMetricGrid, FinanceSection } from "@/components/finance/ui/finance-primitives";
+import { Repeat, Store } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { FinanceEmptyState, FinanceErrorState, FinanceMetricGrid } from "@/components/finance/ui/finance-primitives";
 import { SubscriptionsSummary } from "@/components/finance/subscriptions/subscriptions-summary";
 import { SubscriptionCard } from "@/components/finance/subscriptions/subscription-card";
-import { MerchantNamesSection } from "@/components/finance/subscriptions/merchant-names-section";
+import { MerchantNamesSheet } from "@/components/finance/subscriptions/merchant-names-sheet";
+import { ScheduledTransactionsSection } from "@/components/finance/subscriptions/scheduled-transactions-section";
 import { PossibleRecurring } from "@/components/finance/subscriptions/possible-recurring";
 import { sortSubscriptions, splitSubscriptions } from "@/lib/finance/subscriptions-display";
 import { listDetectedSubscriptions, setSubscriptionStatus } from "@/lib/api/finance";
@@ -37,6 +39,7 @@ export function SubscriptionsView() {
   const [result, setResult] = useState<{ key: number; error: string | null }>({ key: -1, error: null });
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [merchantsOpen, setMerchantsOpen] = useState(false);
   const loading = result.key !== reloadToken;
 
   const load = useCallback(() => {
@@ -75,11 +78,25 @@ export function SubscriptionsView() {
   const sorted = sortSubscriptions(confirmed);
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Detected from repeated payments in your transactions over the last 6 months. Luyra never cancels anything for
-        you — this is a note to yourself.
-      </p>
+    <div className="space-y-8">
+      <ScheduledTransactionsSection />
+
+      <div className="space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">Subscriptions</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Detected from repeated payments over the last 6 months. Luyra never cancels anything for you.
+          </p>
+        </div>
+        {!result.error && !loading && (
+          <Button variant="outline" size="sm" className="min-h-11 shrink-0" onClick={() => setMerchantsOpen(true)}>
+            <Store />
+            <span className="hidden xs:inline">Merchants</span>
+            <span className="sr-only xs:hidden">Manage merchants</span>
+          </Button>
+        )}
+      </div>
 
       {result.error ? (
         <FinanceErrorState title="Subscriptions unavailable" description={result.error} onRetry={refresh} />
@@ -93,9 +110,9 @@ export function SubscriptionsView() {
         />
       ) : (
         <>
-          <FinanceSection id="subscriptions-summary" title="Summary" description="Estimated recurring cost across detected subscriptions.">
+          <section id="subscriptions-summary" aria-label="Subscriptions summary">
             <SubscriptionsSummary subscriptions={subscriptions} />
-          </FinanceSection>
+          </section>
 
           {actionError && (
             <p className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
@@ -103,8 +120,8 @@ export function SubscriptionsView() {
             </p>
           )}
 
-          <FinanceSection id="subscriptions-list" title="Detected subscriptions" description="Decide what to keep, review, or cancel.">
-            <div className="space-y-3">
+          <section id="subscriptions-list" aria-label="Detected subscriptions">
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card">
               {sorted.map((subscription) => (
                 <SubscriptionCard
                   key={subscription.key}
@@ -113,23 +130,17 @@ export function SubscriptionsView() {
                   onStatusChange={(status) => updateStatus(subscription, status)}
                 />
               ))}
-            </div>
+            </ul>
             <div className="mt-4">
               <PossibleRecurring items={possible} savingKey={savingKey} onStatusChange={updateStatus} />
             </div>
-          </FinanceSection>
+          </section>
         </>
       )}
 
-      {!result.error && !loading && (
-        <FinanceSection
-          id="subscriptions-merchant-names"
-          title="Merchant names"
-          description="Merge different names for the same merchant so its payments count together. Your transactions keep their original descriptions."
-        >
-          <MerchantNamesSection onChanged={refresh} />
-        </FinanceSection>
-      )}
+      </div>
+
+      <MerchantNamesSheet open={merchantsOpen} onOpenChange={setMerchantsOpen} onChanged={refresh} />
     </div>
   );
 }

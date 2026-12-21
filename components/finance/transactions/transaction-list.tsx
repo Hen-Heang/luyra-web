@@ -2,14 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { CalendarClock, CheckCircle2, ListChecks, MoreHorizontal, Plus, ReceiptText, Repeat, Search, SlidersHorizontal, Store, X } from "lucide-react";
+import { CheckCircle2, ListChecks, MoreHorizontal, Plus, ReceiptText, Search, SlidersHorizontal, Store, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AmountText, FinanceEmptyState, FinanceErrorState, MonthSelector } from "@/components/finance/ui/finance-primitives";
 import { TransactionRow } from "@/components/finance/transactions/transaction-row";
 import { TransactionSheet } from "@/components/finance/transactions/transaction-sheet";
 import { DeleteTransactionDialog } from "@/components/finance/transactions/delete-transaction-dialog";
-import { RecurringSheet } from "@/components/finance/transactions/recurring-sheet";
 import { BulkActionBar } from "@/components/finance/transactions/bulk-action-bar";
 import {
   ActiveFilterChips,
@@ -118,7 +116,6 @@ export function TransactionList() {
   const [sheet, setSheet] = useState<{ mode: "create" | "edit"; transaction?: Transaction } | null>(null);
   const { data: entryHints } = useEntryHints({ enabled: sheet?.mode === "create" });
   const queryClient = useQueryClient();
-  const [recurringOpen, setRecurringOpen] = useState(false);
   // null = not selecting; otherwise the ids picked in selection mode.
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -263,16 +260,6 @@ export function TransactionList() {
                   {selection ? "Exit selection" : "Select transactions"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
-                  <CalendarClock className="size-4" aria-hidden="true" />
-                  Scheduled transactions
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/finance/subscriptions">
-                    <Repeat className="size-4" aria-hidden="true" />
-                    Recurring and subscriptions
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setMerchantsOpen(true)}>
                   <Store className="size-4" aria-hidden="true" />
                   Manage merchants
@@ -469,13 +456,6 @@ export function TransactionList() {
       />
 
       <MerchantNamesSheet open={merchantsOpen} onOpenChange={setMerchantsOpen} />
-
-      <RecurringSheet
-        open={recurringOpen}
-        onOpenChange={setRecurringOpen}
-        categories={categories}
-        paymentMethods={paymentMethods}
-      />
 
       <DeleteTransactionDialog
         isOpen={deleteTarget !== null}

@@ -1,7 +1,7 @@
 import {
-  BarChart3,
-  ClipboardCheck,
-  LayoutDashboard,
+  BarChart3,
+  ClipboardCheck,
+  LayoutDashboard,
   PiggyBank,
   Receipt,
   Repeat,
@@ -52,25 +52,24 @@ export const financeNavItems: NavItem[] = [
   { id: "finance-savings", href: "/finance/savings", label: "Savings", icon: PiggyBank, color: "text-amber-500" },
   { id: "finance-analytics", href: "/finance/analytics", label: "Reports", icon: BarChart3, color: "text-fuchsia-500" },
   { id: "finance-review", href: "/finance/review", label: "Monthly review", icon: ClipboardCheck, color: "text-indigo-500" },
-  { id: "finance-subscriptions", href: "/finance/subscriptions", label: "Subscriptions", icon: Repeat, color: "text-violet-500" },
+  { id: "finance-subscriptions", href: "/finance/subscriptions", label: "Recurring", icon: Repeat, color: "text-violet-500" },
   { id: "finance-settings", href: "/finance/settings", label: "Settings", icon: Settings, color: "text-zinc-500" },
 ];
 
 /**
  * The four destinations of the v2 shell (Home, Transactions, Budget, Reports).
- * Savings lives under Budget and Review/Subscriptions under Reports, reached
- * through section tabs; Settings and Account live in the profile menu. On
+ * Savings lives under Budget, Recurring (scheduled transactions and detected
+ * subscriptions) under Transactions, and Monthly review under Reports, all
+ * reached through section tabs; Settings and Account live in the profile menu. On
  * mobile an "Add" action sits in the middle of the bar.
  */
 export const homeItem: NavItem = financeNavItems[0];
 export const budgetItem: NavItem = { ...financeNavItems[2], matches: ["/finance/savings"] };
-export const reportsItem: NavItem = {
-  ...financeNavItems[4],
-  matches: ["/finance/review", "/finance/subscriptions"],
-};
+export const transactionsItem: NavItem = { ...financeNavItems[1], matches: ["/finance/subscriptions"] };
+export const reportsItem: NavItem = { ...financeNavItems[4], matches: ["/finance/review"] };
 export const settingsItem: NavItem = financeNavItems[7];
 
-export const primaryNavItems: NavItem[] = [homeItem, financeNavItems[1], budgetItem, reportsItem];
+export const primaryNavItems: NavItem[] = [homeItem, transactionsItem, budgetItem, reportsItem];
 
 /** Every titled route — used for header titles and the back button. */
 export const allNavItems: NavItem[] = [...financeNavItems, accountItem];
@@ -90,11 +89,17 @@ export const sectionTabs: { owner: NavItem; tabs: { href: string; label: string 
     ],
   },
   {
+    owner: transactionsItem,
+    tabs: [
+      { href: "/finance/transactions", label: "All" },
+      { href: "/finance/subscriptions", label: "Recurring" },
+    ],
+  },
+  {
     owner: reportsItem,
     tabs: [
       { href: "/finance/analytics", label: "Trends" },
       { href: "/finance/review", label: "Monthly review" },
-      { href: "/finance/subscriptions", label: "Subscriptions" },
     ],
   },
 ];
