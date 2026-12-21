@@ -16,7 +16,7 @@ export function ReportTopCategories({ categories }: { categories: ReportCategory
             <span className="min-w-0 truncate">{category.categoryName}</span>
             <span className="flex shrink-0 items-center gap-2">
               <span className="text-xs text-muted-foreground">{category.pctOfTotal}%</span>
-              <span className="font-mono font-medium tabular-nums">{krw.format(category.amountKrw)}</span>
+              <span className="money font-medium tabular-nums">{krw.format(category.amountKrw)}</span>
             </span>
           </div>
         ))}

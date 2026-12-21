@@ -154,7 +154,7 @@ function FinancialHealthBucketCard({ health }: { health: FinanceBucketHealth }) 
         )}
       </div>
 
-      <p className="mt-3 font-mono text-2xl font-semibold leading-none tabular-nums">
+      <p className="mt-3 money text-2xl font-semibold leading-none tabular-nums">
         {pctLabel}
         <span className="ml-1.5 text-xs font-medium text-muted-foreground">/ {targetLabel}</span>
       </p>
@@ -273,7 +273,7 @@ function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p id="net-cash-flow-title" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Net cash flow</p>
-          <p className={cn("mt-4 [overflow-wrap:anywhere] font-mono text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] tabular-nums", netTone)} title={signedKrw(totals.netCashFlowKrw)}>
+          <p className={cn("mt-4 [overflow-wrap:anywhere] money text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-tight tabular-nums", netTone)} title={signedKrw(totals.netCashFlowKrw)}>
             <AmountText value={signedKrw(totals.netCashFlowKrw)} />
           </p>
           <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">{NET_DEFINITION}</p>
@@ -293,12 +293,12 @@ function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
           <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 xs:grid-cols-[4.5rem_minmax(0,1fr)_auto]" aria-hidden="true">
             <span className="text-xs text-muted-foreground">Income</span>
             <span className="h-2 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-success" style={{ width: `${incomeWidth}%` }} /></span>
-            <span className="col-span-2 break-words text-right font-mono text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalIncomeKrw)}</span>
+            <span className="col-span-2 break-words text-right money text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalIncomeKrw)}</span>
           </div>
           <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 xs:grid-cols-[4.5rem_minmax(0,1fr)_auto]" aria-hidden="true">
             <span className="text-xs text-muted-foreground">Expenses</span>
             <span className="h-2 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-destructive/70" style={{ width: `${expenseWidth}%` }} /></span>
-            <span className="col-span-2 break-words text-right font-mono text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalExpenseKrw)}</span>
+            <span className="col-span-2 break-words text-right money text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalExpenseKrw)}</span>
           </div>
         </div>
       </div>
@@ -447,15 +447,15 @@ function DailyBudgetCard({ guide }: { guide: DailyBudgetGuide }) {
       <div className="mt-5 grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="pb-4 sm:pb-0 sm:pr-4">
           <p className="text-xs text-muted-foreground">Available per day</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.availablePerDayKrw)}>{krw.format(guide.availablePerDayKrw)}</p>
+          <p className="mt-1 break-words money text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.availablePerDayKrw)}>{krw.format(guide.availablePerDayKrw)}</p>
         </div>
         <div className="py-4 sm:px-4 sm:py-0">
           <p className="text-xs text-muted-foreground">Spent today</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-destructive tabular-nums" title={krw.format(guide.spentTodayKrw)}>{krw.format(guide.spentTodayKrw)}</p>
+          <p className="mt-1 break-words money text-xl font-semibold tracking-tight text-destructive tabular-nums" title={krw.format(guide.spentTodayKrw)}>{krw.format(guide.spentTodayKrw)}</p>
         </div>
         <div className="pt-4 sm:pl-4 sm:pt-0">
           <p className="text-xs text-muted-foreground">Monthly remaining</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.monthlyRemainingKrw)}>{krw.format(guide.monthlyRemainingKrw)}</p>
+          <p className="mt-1 break-words money text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.monthlyRemainingKrw)}>{krw.format(guide.monthlyRemainingKrw)}</p>
         </div>
       </div>
     </div>
@@ -522,7 +522,7 @@ function CategorySpending({ categories, budgets, totalExpense }: { categories: C
                       <p className="truncate text-sm font-semibold">{category.categoryName}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{share.toFixed(0)}% of expenses{budget ? ` · ${budget.usagePct}% of budget` : " · No category budget"}</p>
                     </div>
-                    <p className="break-words font-mono text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
+                    <p className="break-words money text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
                   </div>
                   <div className="mt-2.5"><FinanceProgress value={share} label={`${category.categoryName} is ${share.toFixed(0)}% of expenses`} color={category.categoryColor} /></div>
                 </div>
@@ -552,7 +552,7 @@ function SpendingTrend({ data }: { data: DailySpendingPoint[] }) {
   return (
     <div className="rounded-2xl border bg-card p-4 sm:p-5">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-xs text-muted-foreground">Peak day</p><p className="mt-1 font-mono text-lg font-semibold tabular-nums">{krw.format(peak.amountKrw)}</p></div>
+        <div><p className="text-xs text-muted-foreground">Peak day</p><p className="mt-1 money text-lg font-semibold tabular-nums">{krw.format(peak.amountKrw)}</p></div>
         <p id="spending-trend-summary" className="text-xs text-muted-foreground">Spending on {activeDays} of {data.length} days</p>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} className="h-48 w-full overflow-visible" role="img" aria-labelledby="spending-trend-title spending-trend-summary" preserveAspectRatio="none">
@@ -582,7 +582,7 @@ function RecentActivity({ transactions }: { transactions: Transaction[] }) {
               <p className="truncate text-sm font-semibold">{transaction.description || "Untitled transaction"}</p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{transaction.categoryName || (transaction.type === "income" ? "Income" : "Uncategorized")} · {formatTransactionDate(transaction)}</p>
             </div>
-            <p className={cn("max-w-[48%] shrink-0 [overflow-wrap:anywhere] text-right font-mono text-xs font-semibold tracking-tight tabular-nums xs:text-sm", transaction.type === "income" ? "text-success" : "text-foreground")}><AmountText value={transactionAmount(transaction)} /></p>
+            <p className={cn("max-w-[48%] shrink-0 [overflow-wrap:anywhere] text-right money text-xs font-semibold tracking-tight tabular-nums xs:text-sm", transaction.type === "income" ? "text-success" : "text-foreground")}><AmountText value={transactionAmount(transaction)} /></p>
           </Link>
         ))}
       </div>

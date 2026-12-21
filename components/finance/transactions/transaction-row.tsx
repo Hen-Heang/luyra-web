@@ -67,7 +67,7 @@ export function TransactionRow({
           </p>
           <p
             className={cn(
-              "max-w-[58%] shrink-0 whitespace-nowrap text-right font-mono text-sm font-semibold tabular-nums",
+              "max-w-[58%] shrink-0 whitespace-nowrap text-right money text-sm font-semibold tabular-nums",
               isIncome ? "text-success" : "text-foreground"
             )}
           >

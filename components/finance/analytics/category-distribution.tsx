@@ -34,7 +34,7 @@ export function CategoryDistribution({ categories }: { categories: CategoryAmoun
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col items-start gap-1 xs:flex-row xs:justify-between xs:gap-4">
                     <p className="w-full min-w-0 truncate text-sm font-semibold xs:w-auto">{category.categoryName}</p>
-                    <p className="[overflow-wrap:anywhere] font-mono text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
+                    <p className="[overflow-wrap:anywhere] money text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">{share.toFixed(0)}% of expenses</p>
                   <div className="mt-2">

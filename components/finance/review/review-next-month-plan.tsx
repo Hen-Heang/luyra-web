@@ -168,7 +168,7 @@ export function ReviewNextMonthPlan({
                         three amounts side by side, so they stack until sm. */}
                     <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                       <span className="max-w-full truncate text-sm font-semibold">{rec.categoryName}</span>
-                      <span className="font-mono text-sm tabular-nums">
+                      <span className="money text-sm tabular-nums">
                         {rec.currentBudgetKrw > 0 && changed && (
                           <span className="mr-2 text-muted-foreground line-through">{krw.format(rec.currentBudgetKrw)}</span>
                         )}

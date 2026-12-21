@@ -96,7 +96,7 @@ export function AmountInput({
         }}
         onKeyDown={handleKeyDown}
         required
-        className="w-full min-w-0 bg-transparent font-mono text-[clamp(2rem,10vw,2.75rem)] font-semibold tracking-[-0.035em] tabular-nums outline-none placeholder:text-muted-foreground/40"
+        className="w-full min-w-0 bg-transparent money text-[clamp(2rem,10vw,2.75rem)] font-semibold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40"
       />
       {value !== "" && (
         <button

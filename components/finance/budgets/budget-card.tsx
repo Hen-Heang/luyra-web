@@ -54,7 +54,7 @@ export function BudgetCard({
       </div>
 
       <div className="mt-2 flex flex-col items-start gap-1 xs:flex-row xs:items-center xs:justify-between xs:gap-2">
-        <p className="min-w-0 [overflow-wrap:anywhere] font-mono text-xs text-muted-foreground tabular-nums">
+        <p className="min-w-0 [overflow-wrap:anywhere] money text-xs text-muted-foreground tabular-nums">
           {krw.format(budget.spentKrw)} of {krw.format(budget.budgetKrw)}
         </p>
         <span className={`flex items-center gap-1 text-xs font-semibold ${BUDGET_STATUS_TEXT_CLASS[budget.status]}`}>
@@ -68,7 +68,7 @@ export function BudgetCard({
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span>{budget.usagePct}% used</span>
-        <span className="[overflow-wrap:anywhere] text-right font-mono tabular-nums">
+        <span className="[overflow-wrap:anywhere] text-right money tabular-nums">
           {budget.overBudget
             ? `${krw.format(Math.abs(budget.remainingKrw))} over`
             : `${krw.format(budget.remainingKrw)} remaining`}

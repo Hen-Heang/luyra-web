@@ -146,7 +146,7 @@ function ContributionSheetFields({
                 {history.contributions.slice(0, 10).map((contribution) => (
                   <div key={contribution.id} className="flex items-center justify-between px-3 py-2 text-sm">
                     <span className="text-muted-foreground">{formatContributionDate(contribution.createdAt)}</span>
-                    <span className="font-mono font-medium tabular-nums">+{usd.format(contribution.amountUsd)}</span>
+                    <span className="money font-medium tabular-nums">+{usd.format(contribution.amountUsd)}</span>
                   </div>
                 ))}
               </div>

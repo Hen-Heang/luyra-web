@@ -45,7 +45,7 @@ export function PaymentMethodBreakdown({ paymentMethods }: { paymentMethods: Pay
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
                 <span className="truncate">{method.paymentMethodName}</span>
               </span>
-              <span className="[overflow-wrap:anywhere] font-mono text-sm font-medium tabular-nums">{krw.format(method.amountKrw)}</span>
+              <span className="[overflow-wrap:anywhere] money text-sm font-medium tabular-nums">{krw.format(method.amountKrw)}</span>
             </div>
             <div className="mt-1.5">
               <FinanceProgress value={share} label={`${method.paymentMethodName} is ${share.toFixed(0)}% of expenses`} color={color} />
@@ -60,7 +60,7 @@ export function PaymentMethodBreakdown({ paymentMethods }: { paymentMethods: Pay
             <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" aria-hidden="true" />
             Other ({overflow.length})
           </span>
-          <span className="[overflow-wrap:anywhere] font-mono text-sm font-medium tabular-nums text-muted-foreground">{krw.format(overflowAmountKrw)}</span>
+          <span className="[overflow-wrap:anywhere] money text-sm font-medium tabular-nums text-muted-foreground">{krw.format(overflowAmountKrw)}</span>
         </div>
       )}
     </div>

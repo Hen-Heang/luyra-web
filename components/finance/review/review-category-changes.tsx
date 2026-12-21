@@ -29,7 +29,7 @@ export function ReviewCategoryChanges({ categoryComparison }: { categoryComparis
                   {krw.format(entry.currentKrw)} · was {krw.format(entry.previousKrw)}
                 </p>
               </div>
-              <span className={cn("flex max-w-full items-center gap-1 [overflow-wrap:anywhere] font-mono text-xs font-semibold tabular-nums", toneClass)}>
+              <span className={cn("flex max-w-full items-center gap-1 [overflow-wrap:anywhere] money text-xs font-semibold tabular-nums", toneClass)}>
                 <Icon className="size-3.5" aria-hidden="true" />
                 {entry.deltaKrw === 0 ? "No change" : <AmountText value={signedKrw(entry.deltaKrw)} />}
               </span>
