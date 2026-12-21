@@ -80,10 +80,10 @@ export function ReviewView() {
       <FinanceEmptyState
         icon={Settings2}
         title="Monthly review is turned off"
-        description="Turn it back on in Finance Settings to see this month's review."
+        description="Turn it back on in Notifications settings to see this month's review."
         action={
-          <Link href="/finance/settings" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Open Finance Settings
+          <Link href="/finance/settings/notifications#settings-reviews" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Open notification settings
           </Link>
         }
       />

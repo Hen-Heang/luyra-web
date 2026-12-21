@@ -168,7 +168,7 @@ function FinancialHealthBucketCard({ health }: { health: FinanceBucketHealth }) 
 function UnclassifiedSpendingBanner({ amountKrw }: { amountKrw: number }) {
   return (
     <Link
-      href="/finance/settings#settings-categories"
+      href="/finance/settings/categories"
       className="flex items-center gap-3 rounded-2xl border border-warning/25 bg-warning/5 p-4 transition-colors hover:bg-warning/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning">
