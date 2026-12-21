@@ -188,10 +188,10 @@ function AddIncomePrompt() {
         <p className="text-sm font-semibold text-foreground">No income logged for this month yet</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Add your income to see how it compares against your Essentials, Lifestyle, and Future guidelines.</p>
       </div>
-      <Link href="/finance/transactions" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 shrink-0")}>
+      <button type="button" onClick={openQuickAdd} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 shrink-0")}>
         <Plus className="size-4" aria-hidden="true" />
         Add income
-      </Link>
+      </button>
     </div>
   );
 }
@@ -345,8 +345,8 @@ function CompactBudget({ health, daily, budgets, isCurrentMonth }: {
         </Link>
       </div>
       <p className={cn("money mt-0.5 text-2xl font-semibold leading-tight tracking-tight", headline === "exceeded" && "text-destructive")}>
-        <AmountText value={krw.format(Math.abs(health.remainingKrw))} />
-        <span className="ml-1.5 text-sm font-medium text-muted-foreground">{over ? "over" : "left"}</span>
+        <AmountText value={krw.format(Math.abs(health.remainingKrw))} />{" "}
+        <span className="ml-1 text-sm font-medium text-muted-foreground">{over ? "over" : "left"}</span>
       </p>
       <div className="mt-3">
         <FinanceProgress value={health.usagePct} label={`Budget ${health.usagePct} percent used`} tone={headline === "ok" ? "neutral" : status.tone} />

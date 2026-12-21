@@ -41,8 +41,8 @@ export function CategoryDistribution({ categories }: { categories: CategoryAmoun
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="min-w-0 truncate text-sm font-medium">{category.categoryName}</p>
                     <p className="money shrink-0 whitespace-nowrap text-sm font-semibold">
-                      {krw.format(category.amountKrw)}
-                      <span className="ml-1.5 text-xs font-normal text-muted-foreground">{share.toFixed(0)}%</span>
+                      {krw.format(category.amountKrw)}{" "}
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">{share.toFixed(0)}%</span>
                     </p>
                   </div>
                   <div className="mt-1.5">
