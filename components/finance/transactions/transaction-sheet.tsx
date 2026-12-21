@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Loader2, Plus, RefreshCw, Save, WalletCards } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, RefreshCw, Save, Trash2, WalletCards } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,9 +46,12 @@ export function TransactionSheet({
   onSaveTemplate,
   onDeleteTemplate,
   entryHints,
+  onDelete,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
+  /** Edit mode only: asks the caller to confirm and delete this transaction. */
+  onDelete?: () => void;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
@@ -82,6 +85,7 @@ export function TransactionSheet({
             onDeleteTemplate={onDeleteTemplate}
             entryHints={entryHints}
             onOpenChange={onOpenChange}
+            onDelete={onDelete}
           />
         )}
       </SheetContent>
@@ -100,10 +104,12 @@ function TransactionSheetFields({
   onDeleteTemplate,
   onOpenChange,
   entryHints,
+  onDelete,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
   entryHints?: EntryHints;
+  onDelete?: () => void;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
@@ -679,6 +685,11 @@ function TransactionSheetFields({
       </div>
 
       <SheetFooter>
+        {mode === "edit" && onDelete && (
+          <Button type="button" variant="ghost" size="icon" onClick={onDelete} disabled={pending} aria-label="Delete transaction" className="size-11 shrink-0 text-destructive hover:bg-destructive/10 sm:size-11">
+            <Trash2 />
+          </Button>
+        )}
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending} className="min-h-11 flex-1">
           Cancel
         </Button>

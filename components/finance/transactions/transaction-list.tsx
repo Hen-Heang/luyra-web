@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ListChecks, Plus, ReceiptText, Repeat, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, CheckCircle2, ListChecks, MoreHorizontal, Plus, ReceiptText, Repeat, Search, SlidersHorizontal, Store, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AmountText, FinanceEmptyState, FinanceErrorState, MonthSelector } from "@/components/finance/ui/finance-primitives";
 import { TransactionRow } from "@/components/finance/transactions/transaction-row";
@@ -10,7 +11,22 @@ import { TransactionSheet } from "@/components/finance/transactions/transaction-
 import { DeleteTransactionDialog } from "@/components/finance/transactions/delete-transaction-dialog";
 import { RecurringSheet } from "@/components/finance/transactions/recurring-sheet";
 import { BulkActionBar } from "@/components/finance/transactions/bulk-action-bar";
-import { TransactionFilterPanel } from "@/components/finance/transactions/transaction-filter-panel";
+import {
+  ActiveFilterChips,
+  EMPTY_FILTERS,
+  TransactionFilterSheet,
+  activeFilterCount,
+  type TransactionFilters,
+} from "@/components/finance/transactions/transaction-filter-sheet";
+import { MerchantNamesSheet } from "@/components/finance/subscriptions/merchant-names-sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { openQuickAdd } from "@/lib/quick-add";
 import { emitTransactionChanged } from "@/lib/finance-events";
 import { cn } from "@/lib/utils";
 import { monthBounds, monthLabel } from "@/lib/finance-month";
@@ -26,7 +42,7 @@ import {
   useTemplates,
   useTransactionList,
 } from "@/lib/query/finance-queries";
-import type { BulkTransactionActionInput, CreateTransactionInput, TransactionSort } from "@/lib/validation/finance";
+import type { BulkTransactionActionInput, CreateTransactionInput } from "@/lib/validation/finance";
 import type { Transaction, TransactionType } from "@/types/finance";
 
 const TYPE_TABS: { label: string; value: TransactionType | undefined }[] = [
@@ -34,13 +50,6 @@ const TYPE_TABS: { label: string; value: TransactionType | undefined }[] = [
   { label: "Income", value: "income" },
   { label: "Expense", value: "expense" },
 ];
-
-function parseAmount(value: string): number | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
-}
 
 function groupByDate(
   transactions: Transaction[]
@@ -95,14 +104,10 @@ function ListSkeleton() {
 export function TransactionList() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [typeFilter, setTypeFilter] = useState<TransactionType | undefined>(undefined);
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [paymentMethodFilter, setPaymentMethodFilter] = useState("");
-  const [amountMinInput, setAmountMinInput] = useState("");
-  const [amountMaxInput, setAmountMaxInput] = useState("");
-  const [amountMin, setAmountMin] = useState<number | undefined>(undefined);
-  const [amountMax, setAmountMax] = useState<number | undefined>(undefined);
-  const [sort, setSort] = useState<TransactionSort>("date_desc");
+  // Applied filters; the filter panel edits a draft and hands it back here.
+  const [filters, setFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [merchantsOpen, setMerchantsOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   // A failed lookup leaves its picker empty; the transaction list still works.
@@ -129,11 +134,11 @@ export function TransactionList() {
     start,
     end,
     type: typeFilter,
-    categoryId: categoryFilter || undefined,
-    paymentMethodId: paymentMethodFilter || undefined,
-    amountMin,
-    amountMax,
-    sort,
+    categoryId: filters.categoryId || undefined,
+    paymentMethodId: filters.paymentMethodId || undefined,
+    amountMin: filters.amountMin,
+    amountMax: filters.amountMax,
+    sort: filters.sort,
     search: search || undefined,
   });
   const transactions = useMemo(() => list.data?.pages.flatMap((page) => page.transactions) ?? [], [list.data]);
@@ -147,19 +152,9 @@ export function TransactionList() {
     return () => clearTimeout(timeout);
   }, [searchInput]);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => setAmountMin(parseAmount(amountMinInput)), 300);
-    return () => clearTimeout(timeout);
-  }, [amountMinInput]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setAmountMax(parseAmount(amountMaxInput)), 300);
-    return () => clearTimeout(timeout);
-  }, [amountMaxInput]);
-
   const grouped = useMemo(() => groupByDate(transactions), [transactions]);
-  const advancedFilterCount = [paymentMethodFilter, amountMin !== undefined, amountMax !== undefined].filter(Boolean).length;
-  const isFiltered = Boolean(search || typeFilter || categoryFilter || advancedFilterCount > 0);
+  const filterCount = activeFilterCount(filters);
+  const isFiltered = Boolean(search || typeFilter || filterCount > 0);
 
   // Only rows still on screen count as selected, so changing a filter or
   // month can never act on transactions the user can no longer see.
@@ -200,14 +195,6 @@ export function TransactionList() {
 
   const countLabel = (count: number) => `${count} ${count === 1 ? "transaction" : "transactions"}`;
 
-  function clearAdvancedFilters() {
-    setPaymentMethodFilter("");
-    setAmountMinInput("");
-    setAmountMaxInput("");
-    setAmountMin(undefined);
-    setAmountMax(undefined);
-  }
-
   // The saved row shows at once; the emitted event then refreshes every
   // cached list (see QueryProvider), which has the final say.
   async function handleSave(input: CreateTransactionInput) {
@@ -233,134 +220,110 @@ export function TransactionList() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <MonthSelector
-          label={monthLabel(monthOffset)}
-          onPrevious={() => setMonthOffset((offset) => offset - 1)}
-          onNext={() => setMonthOffset((offset) => offset + 1)}
-          nextDisabled={monthOffset >= 0}
-          ariaLabel="Transactions month selector"
-          size="sm"
-        />
-        <div className="flex shrink-0 gap-2">
-          <Button
-            variant={selection ? "secondary" : "outline"}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <MonthSelector
+            label={monthLabel(monthOffset)}
+            onPrevious={() => setMonthOffset((offset) => offset - 1)}
+            onNext={() => setMonthOffset((offset) => offset + 1)}
+            nextDisabled={monthOffset >= 0}
+            ariaLabel="Transactions month selector"
             size="sm"
-            className="min-h-11 px-3"
-            onClick={() => {
-              setBulkMessage(null);
-              setSelection((prev) => (prev ? null : new Set()));
-            }}
-            disabled={transactions.length === 0 && !selection}
-            aria-pressed={selection !== null}
-            aria-label={selection ? "Exit selection" : "Select transactions"}
-          >
-            <ListChecks />
-            <span className="hidden sm:inline">{selection ? "Done" : "Select"}</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 px-3"
-            onClick={() => setRecurringOpen(true)}
-            aria-label="Recurring transactions"
-          >
-            <Repeat />
-            <span className="hidden sm:inline">Recurring</span>
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-2 sm:flex sm:flex-wrap">
-        <div className="relative w-full min-w-0 flex-1 sm:min-w-48">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search description…"
-            aria-label="Search transactions"
-            className="h-11 w-full rounded-xl border bg-card pl-9 pr-11 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
           />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={() => setSearchInput("")}
-              className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary active:bg-secondary"
-              aria-label="Clear search"
+          <div className="ml-auto flex shrink-0 gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn("min-h-11 px-3", filterCount > 0 && "border-foreground/40")}
+              onClick={() => setFiltersOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : "Filters"}
             >
-              <X className="size-3.5" />
-            </button>
-          )}
+              <SlidersHorizontal />
+              <span className="hidden xs:inline">Filters</span>
+              {filterCount > 0 && (
+                <span className="money flex size-5 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background">{filterCount}</span>
+              )}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" className="size-11 sm:size-11" aria-label="More actions">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-52">
+                <DropdownMenuItem
+                  disabled={transactions.length === 0 && !selection}
+                  onSelect={() => {
+                    setBulkMessage(null);
+                    setSelection((prev) => (prev ? null : new Set()));
+                  }}
+                >
+                  <ListChecks className="size-4" aria-hidden="true" />
+                  {selection ? "Exit selection" : "Select transactions"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
+                  <CalendarClock className="size-4" aria-hidden="true" />
+                  Scheduled transactions
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/finance/subscriptions">
+                    <Repeat className="size-4" aria-hidden="true" />
+                    Recurring and subscriptions
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setMerchantsOpen(true)}>
+                  <Store className="size-4" aria-hidden="true" />
+                  Manage merchants
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex">
-        <select
-          value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          aria-label="Filter by category"
-          className="h-11 min-w-0 w-full max-w-full rounded-xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:max-w-56 sm:text-sm"
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.icon ? `${category.icon} ` : ""}
-              {category.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((open) => !open)}
-          aria-expanded={filtersOpen}
-          aria-controls="transaction-advanced-filters"
-          className={cn(
-            "relative flex h-11 min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors",
-            filtersOpen || advancedFilterCount > 0
-              ? "border-primary/40 bg-primary/10 text-primary"
-              : "bg-card text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          Filters
-          {advancedFilterCount > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-              {advancedFilterCount}
-            </span>
-          )}
-        </button>
-        </div>
-      </div>
 
-      <div id="transaction-advanced-filters">
-        <TransactionFilterPanel
-          open={filtersOpen}
-          paymentMethods={paymentMethods}
-          paymentMethodFilter={paymentMethodFilter}
-          onPaymentMethodChange={setPaymentMethodFilter}
-          amountMin={amountMinInput}
-          onAmountMinChange={setAmountMinInput}
-          amountMax={amountMaxInput}
-          onAmountMaxChange={setAmountMaxInput}
-          sort={sort}
-          onSortChange={setSort}
-          activeFilterCount={advancedFilterCount}
-          onClear={clearAdvancedFilters}
-        />
-      </div>
-
-      <div className="flex gap-1 rounded-xl border bg-card p-1">
-        {TYPE_TABS.map((tab) => (
-          <button
-            key={tab.label}
-            type="button"
-            onClick={() => setTypeFilter(tab.value)}
-            className={cn(
-              "min-h-11 flex-1 rounded-lg text-sm font-medium transition-colors sm:min-h-9",
-              typeFilter === tab.value ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search transactions"
+              aria-label="Search transactions"
+              className="h-11 w-full rounded-xl border bg-card pl-9 pr-11 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => setSearchInput("")}
+                className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary active:bg-secondary"
+                aria-label="Clear search"
+              >
+                <X className="size-3.5" />
+              </button>
             )}
-          >
-            {tab.label}
-          </button>
-        ))}
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-secondary/70 p-1 sm:w-72" role="radiogroup" aria-label="Transaction type">
+            {TYPE_TABS.map((tab) => (
+              <button
+                key={tab.label}
+                type="button"
+                role="radio"
+                aria-checked={typeFilter === tab.value}
+                onClick={() => setTypeFilter(tab.value)}
+                className={cn(
+                  "min-h-9 rounded-lg text-sm font-medium transition-colors",
+                  typeFilter === tab.value ? "bg-background font-semibold text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ActiveFilterChips filters={filters} onChange={setFilters} categories={categories} paymentMethods={paymentMethods} />
       </div>
 
       {selection && (
@@ -418,9 +381,9 @@ export function TransactionList() {
           }
           action={
             isFiltered ? undefined : (
-              <Button variant="outline" size="sm" onClick={() => setSheet({ mode: "create" })}>
+              <Button variant="outline" size="sm" onClick={openQuickAdd}>
                 <Plus />
-                Add transaction
+                Add your first entry
               </Button>
             )
           }
@@ -482,11 +445,30 @@ export function TransactionList() {
         templates={templates}
         open={sheet !== null}
         onOpenChange={(open) => !open && setSheet(null)}
+        onDelete={() => {
+          if (!sheet?.transaction) return;
+          setDeleteTarget(sheet.transaction);
+          setSheet(null);
+        }}
         onSave={handleSave}
         onSaveTemplate={saveTemplate}
         onDeleteTemplate={removeTemplate}
         entryHints={entryHints}
       />
+
+      <TransactionFilterSheet
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        filters={filters}
+        onApply={(next) => {
+          setFilters(next);
+          setFiltersOpen(false);
+        }}
+        categories={categories}
+        paymentMethods={paymentMethods}
+      />
+
+      <MerchantNamesSheet open={merchantsOpen} onOpenChange={setMerchantsOpen} />
 
       <RecurringSheet
         open={recurringOpen}

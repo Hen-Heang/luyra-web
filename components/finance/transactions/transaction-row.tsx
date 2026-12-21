@@ -54,41 +54,31 @@ export function TransactionRow({
         }
       }}
       className={cn(
-        "flex min-h-16 cursor-pointer items-start gap-2 px-3 py-3 transition-colors hover:bg-secondary/50 active:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:items-center sm:gap-3 sm:px-4",
+        "flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-secondary/50 active:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4",
         selection?.selected && "bg-primary/5 hover:bg-primary/10"
       )}
     >
-      <CategoryIcon icon={transaction.categoryIcon} color={transaction.categoryColor} />
+      <CategoryIcon icon={transaction.categoryIcon} color={transaction.categoryColor} className="size-9 text-base sm:size-10 sm:text-lg" />
 
       <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-start gap-2">
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold" title={transaction.description}>
-            {transaction.description}
-          </p>
-          <p
-            className={cn(
-              "max-w-[58%] shrink-0 whitespace-nowrap text-right money text-sm font-semibold tabular-nums",
-              isIncome ? "text-success" : "text-foreground"
-            )}
-          >
-            <AmountText value={`${isIncome ? "+" : "−"}${krw.format(transaction.amountKrw)}`} />
-          </p>
-        </div>
+        <p className="truncate text-sm font-medium" title={transaction.description}>
+          {transaction.description}
+        </p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground" title={meta}>
+          {meta}
+        </p>
+      </div>
 
-        <div className="mt-1 flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-          <p className="min-w-0 flex-1 truncate" title={meta}>
-            {meta}
-          </p>
-          <div className="ml-auto flex max-w-full flex-wrap justify-end gap-x-2 text-right text-[11px] tabular-nums sm:text-xs">
-            {transaction.currency === "USD" && transaction.originalAmount !== null && (
-              <span className="break-words">
-                {usd.format(transaction.originalAmount)}
-                {transaction.exchangeRate !== null ? ` @ ${krw.format(transaction.exchangeRate)}` : ""}
-              </span>
-            )}
-            {time && <span>{time}</span>}
-          </div>
-        </div>
+      <div className="shrink-0 text-right">
+        <p className={cn("money whitespace-nowrap text-sm font-semibold", isIncome ? "text-income" : "text-foreground")}>
+          <span className="sr-only">{isIncome ? "Income " : "Expense "}</span>
+          <AmountText value={`${isIncome ? "+" : "−"}${krw.format(transaction.amountKrw)}`} />
+        </p>
+        <p className="money mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground sm:text-xs">
+          {transaction.currency === "USD" && transaction.originalAmount !== null
+            ? `${usd.format(transaction.originalAmount)}${transaction.exchangeRate !== null ? ` @ ${krw.format(transaction.exchangeRate)}` : ""}`
+            : time}
+        </p>
       </div>
 
       {selection ? (
@@ -114,7 +104,7 @@ export function TransactionRow({
             <button
               type="button"
               onClick={(event) => event.stopPropagation()}
-              className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary active:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mr-2 hidden size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary active:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
               aria-label={`Actions for ${transaction.description}`}
             >
               <MoreHorizontal className="size-4" aria-hidden="true" />
