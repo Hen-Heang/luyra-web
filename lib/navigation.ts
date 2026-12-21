@@ -1,7 +1,7 @@
 import {
-  BarChart3,
-  ClipboardCheck,
-  LayoutDashboard,
+  BarChart3,
+  ClipboardCheck,
+  LayoutDashboard,
   PiggyBank,
   Receipt,
   Repeat,
