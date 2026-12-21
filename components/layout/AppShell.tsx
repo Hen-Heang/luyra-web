@@ -63,8 +63,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Always mounted: it owns the Add sheet's open state, and typing in the
             sheet opens the phone keyboard. Unmounting it then closed the form
-            mid-entry and lost what was typed. Only its floating button hides. */}
-        <QuickAddTransaction hideButton={isKeyboardOpen} />
+            mid-entry and lost what was typed. */}
+        <QuickAddTransaction />
 
       </MobileHeaderTitleProvider>
     </TooltipProvider>

@@ -268,12 +268,6 @@ export function TransactionList() {
             <Repeat />
             <span className="hidden sm:inline">Recurring</span>
           </Button>
-          {/* Phones add from the bottom bar's centre button; a second Add here
-              only crowded the month selector. */}
-          <Button size="sm" className="hidden min-h-11 px-3 md:inline-flex" onClick={() => setSheet({ mode: "create" })} aria-label="Add transaction">
-            <Plus />
-            <span>Add transaction</span>
-          </Button>
         </div>
       </div>
 
