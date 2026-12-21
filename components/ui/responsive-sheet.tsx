@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * One focused panel, shaped for the device: a drawer from the right on tablet
  * and desktop, a bottom sheet on phones. Built on the Radix dialog behind
- * `Sheet`, so Escape, focus trapping, focus return to the trigger and
+ * `Sheet`, so Escape, focus trapping, focus return to the opener and
  * background scroll locking all come from there.
  *
  * `size="full"` makes the phone sheet nearly full height, for long lists
