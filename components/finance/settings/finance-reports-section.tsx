@@ -31,9 +31,19 @@ function ReportsLoading() {
   );
 }
 
-export function FinanceReportsSection() {
-  const [tab, setTab] = useState<ReportTab>("weekly");
-  const [monthOffset, setMonthOffset] = useState(-1);
+/**
+ * Weekly summary and monthly report digests: view, print, or send to
+ * Telegram or email. Opened from Monthly review, starting on that month.
+ */
+export function FinanceReportsSection({
+  initialTab = "weekly",
+  initialMonthOffset = -1,
+}: {
+  initialTab?: ReportTab;
+  initialMonthOffset?: number;
+}) {
+  const [tab, setTab] = useState<ReportTab>(initialTab);
+  const [monthOffset, setMonthOffset] = useState(initialMonthOffset);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [weekly, setWeekly] = useState<{ key: number; data: WeeklySummary | null; error: string | null }>({
@@ -96,7 +106,7 @@ export function FinanceReportsSection() {
         result.sent
           ? "Sent to Telegram."
           : result.reason === "not_linked"
-            ? "Not linked — link Telegram above first."
+            ? "Telegram isn't linked yet. Link it in Settings → Notifications."
             : result.reason === "not_configured"
               ? "Telegram isn't configured."
               : "Couldn't send. Try again."
@@ -133,7 +143,7 @@ export function FinanceReportsSection() {
   const reportReady = tab === "weekly" ? Boolean(weekly.data) : Boolean(monthly.data);
 
   return (
-    <div className="space-y-4 rounded-2xl border bg-card p-4">
+    <div className="space-y-4">
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="grid w-full grid-cols-2 gap-1 rounded-xl border bg-secondary p-1 sm:flex sm:w-auto">
           {([

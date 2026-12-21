@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, WalletCards } from "lucide-react";
+import { Plus, SlidersHorizontal, WalletCards } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FinanceEmptyState, FinanceErrorState, FinanceMetricGrid, FinanceSection, MonthSelector } from "@/components/finance/ui/finance-primitives";
 import { BudgetCard } from "@/components/finance/budgets/budget-card";
@@ -11,6 +11,7 @@ import { BudgetSheet } from "@/components/finance/budgets/budget-sheet";
 import { DeleteBudgetDialog } from "@/components/finance/budgets/delete-budget-dialog";
 import { BudgetRulesSection } from "@/components/finance/budgets/budget-rules-section";
 import { BudgetPlanSection } from "@/components/finance/budgets/budget-plan-section";
+import { BudgetPreferencesSheet } from "@/components/finance/budgets/budget-preferences-sheet";
 import { monthBounds, monthKey, monthLabel } from "@/lib/finance-month";
 import { deleteBudget, upsertBudget } from "@/lib/api/finance";
 import { budgetsQuery, useInvalidateAfter } from "@/lib/query/finance-queries";
@@ -48,6 +49,7 @@ export function BudgetList() {
   >(null);
   const [removeTarget, setRemoveTarget] = useState<BudgetPerformance | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
 
   const unbudgetedCategories = useMemo(() => {
     const budgetedCategoryIds = new Set(budgets.data?.budgets.map((budget) => budget.categoryId));
@@ -79,7 +81,7 @@ export function BudgetList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <MonthSelector
           label={monthLabel(monthOffset)}
           onPrevious={() => setMonthOffset((offset) => offset - 1)}
@@ -88,15 +90,21 @@ export function BudgetList() {
           ariaLabel="Budgets month selector"
           size="sm"
         />
-        <Button
-          size="sm"
-          className="min-h-11"
-          onClick={() => setSheetTarget({ mode: "create", unbudgetedCategories })}
-          disabled={loading}
-        >
-          <Plus />
-          Add budget
-        </Button>
+        <div className="flex shrink-0 gap-1.5">
+          <Button variant="outline" size="sm" className="min-h-11 px-3" onClick={() => setPreferencesOpen(true)} aria-label="Budget preferences">
+            <SlidersHorizontal />
+            <span className="hidden sm:inline">Preferences</span>
+          </Button>
+          <Button
+            size="sm"
+            className="min-h-11"
+            onClick={() => setSheetTarget({ mode: "create", unbudgetedCategories })}
+            disabled={loading}
+          >
+            <Plus />
+            Add budget
+          </Button>
+        </div>
       </div>
 
       {loadError ? (
@@ -115,15 +123,13 @@ export function BudgetList() {
         />
       ) : (
         <>
-          <FinanceSection
-            id="budgets-summary"
-            title="Summary"
-            description={`Standing category limits measured against ${monthLabel(monthOffset)} spending.`}
-          >
-            <BudgetSummary performance={performance} />
-          </FinanceSection>
+          {performance.length > 0 && (
+            <section id="budgets-summary" aria-label={`Budget summary for ${monthLabel(monthOffset)}`}>
+              <BudgetSummary performance={performance} />
+            </section>
+          )}
 
-          <FinanceSection id="budgets-categories" title="Categories" description="Progress, remaining balance, and status for each budgeted category.">
+          <FinanceSection id="budgets-categories" title="Categories">
             {performance.length === 0 ? (
               <FinanceEmptyState
                 icon={WalletCards}
@@ -137,7 +143,7 @@ export function BudgetList() {
                 }
               />
             ) : (
-              <div className="space-y-3">
+              <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card">
                 {performance.map((budget) => (
                   <BudgetCard
                     key={budget.categoryId}
@@ -146,7 +152,7 @@ export function BudgetList() {
                     onRemoveRequest={setRemoveTarget}
                   />
                 ))}
-              </div>
+              </ul>
             )}
           </FinanceSection>
 
@@ -162,6 +168,8 @@ export function BudgetList() {
         onOpenChange={(open) => !open && setSheetTarget(null)}
         onSave={handleSave}
       />
+
+      <BudgetPreferencesSheet open={preferencesOpen} onOpenChange={setPreferencesOpen} />
 
       <DeleteBudgetDialog
         isOpen={removeTarget !== null}

@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { WalletCards } from "lucide-react";
-import { CategoryDonut } from "@/components/finance/analytics/category-donut";
+import { Button } from "@/components/ui/button";
 import { CategoryIcon, FinanceEmptyState, FinanceProgress } from "@/components/finance/ui/finance-primitives";
 import { krw } from "@/lib/finance-format";
 import type { CategoryAmount } from "@/types/finance";
 
+/** Rows shown before "Show all". Each row carries its amount and share, so
+ * the card no longer repeats them in a donut legend above. */
+const PREVIEW_COUNT = 5;
+
 export function CategoryDistribution({ categories }: { categories: CategoryAmount[] }) {
+  const [showAll, setShowAll] = useState(false);
   if (categories.length === 0) {
     return (
       <FinanceEmptyState
@@ -21,23 +27,22 @@ export function CategoryDistribution({ categories }: { categories: CategoryAmoun
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="border-b border-border p-4">
-        <CategoryDonut categories={categories} />
-      </div>
       <div className="divide-y divide-border">
-        {categories.map((category) => {
+        {(showAll ? categories : categories.slice(0, PREVIEW_COUNT)).map((category) => {
           const share = total > 0 ? (category.amountKrw / total) * 100 : 0;
           return (
-            <div key={category.categoryId ?? category.categoryName} className="p-4">
+            <div key={category.categoryId ?? category.categoryName} className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <CategoryIcon icon={category.categoryIcon} color={category.categoryColor} />
+                <CategoryIcon icon={category.categoryIcon} color={category.categoryColor} className="size-9 text-base" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-col items-start gap-1 xs:flex-row xs:justify-between xs:gap-4">
-                    <p className="w-full min-w-0 truncate text-sm font-semibold xs:w-auto">{category.categoryName}</p>
-                    <p className="[overflow-wrap:anywhere] font-mono text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="min-w-0 truncate text-sm font-medium">{category.categoryName}</p>
+                    <p className="money shrink-0 whitespace-nowrap text-sm font-semibold">
+                      {krw.format(category.amountKrw)}{" "}
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">{share.toFixed(0)}%</span>
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{share.toFixed(0)}% of expenses</p>
-                  <div className="mt-2">
+                  <div className="mt-1.5">
                     <FinanceProgress value={share} label={`${category.categoryName} is ${share.toFixed(0)}% of expenses`} color={category.categoryColor} />
                   </div>
                 </div>
@@ -46,6 +51,13 @@ export function CategoryDistribution({ categories }: { categories: CategoryAmoun
           );
         })}
       </div>
+      {!showAll && categories.length > PREVIEW_COUNT && (
+        <div className="border-t p-1">
+          <Button type="button" variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => setShowAll(true)}>
+            Show all {categories.length} categories
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

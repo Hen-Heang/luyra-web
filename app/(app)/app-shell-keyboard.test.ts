@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 // Regression: on phones the soft keyboard used to unmount the quick-add
 // component, which owns the Add sheet's open state — so typing an amount
 // closed the form and nothing was saved. The sheet must stay mounted while
-// the keyboard is open; only the floating button may hide.
+// the keyboard is open. (It no longer has a floating button: the header and
+// the bottom bar own the single Add action.)
 
 const keyboard = vi.hoisted(() => ({ open: false }));
 vi.mock("@/hooks/useMobileKeyboard", () => ({ useMobileKeyboard: () => keyboard.open }));
@@ -16,8 +17,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/components/finance/transactions/quick-add-transaction", () => ({
-  QuickAddTransaction: ({ hideButton = false }: { hideButton?: boolean }) =>
-    createElement("div", { "data-testid": "quick-add", "data-hide-button": String(hideButton) }),
+  QuickAddTransaction: () => createElement("div", { "data-testid": "quick-add" }),
 }));
 
 const { AppShell } = await import("@/components/layout/AppShell");
@@ -28,15 +28,21 @@ function render(): string {
 }
 
 describe("AppShell quick add and the phone keyboard", () => {
-  it("keeps the Add sheet mounted while the keyboard is open, hiding only its button", () => {
+  it("keeps the Add sheet mounted while the keyboard is open", () => {
     keyboard.open = true;
-    const html = render();
-    expect(html).toContain('data-testid="quick-add"');
-    expect(html).toContain('data-hide-button="true"');
+    expect(render()).toContain('data-testid="quick-add"');
   });
 
-  it("shows the floating button when the keyboard is closed", () => {
+  it("keeps it mounted when the keyboard is closed", () => {
     keyboard.open = false;
-    expect(render()).toContain('data-hide-button="false"');
+    expect(render()).toContain('data-testid="quick-add"');
+  });
+
+  it("renders exactly one Add transaction action in the shell markup per layout", () => {
+    keyboard.open = false;
+    const html = render();
+    // Header button (tablet/desktop) + bottom-bar button (phone); CSS shows one at a time.
+    expect(html.match(/Add transaction/g)?.length).toBe(2);
+    expect(html).toContain('aria-label="Add transaction"');
   });
 });

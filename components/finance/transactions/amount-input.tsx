@@ -74,7 +74,7 @@ export function AmountInput({
       <span
         className={cn(
           "shrink-0 text-2xl font-semibold sm:text-3xl",
-          tone === "expense" ? "text-destructive/70" : "text-success/80"
+          tone === "expense" ? "text-muted-foreground" : "text-income"
         )}
         aria-hidden="true"
       >
@@ -96,7 +96,7 @@ export function AmountInput({
         }}
         onKeyDown={handleKeyDown}
         required
-        className="w-full min-w-0 bg-transparent font-mono text-[clamp(2rem,10vw,2.75rem)] font-semibold tracking-[-0.035em] tabular-nums outline-none placeholder:text-muted-foreground/40"
+        className="w-full min-w-0 bg-transparent money text-[clamp(2rem,10vw,2.75rem)] font-semibold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40"
       />
       {value !== "" && (
         <button

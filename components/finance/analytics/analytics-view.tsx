@@ -39,14 +39,14 @@ export function AnalyticsView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-5 text-muted-foreground">Trends, categories, and payment methods for the selected month.</p>
+      <div className="flex items-center gap-3">
         <MonthSelector
           label={monthLabel(monthOffset)}
           onPrevious={() => setMonthOffset((offset) => offset - 1)}
           onNext={() => setMonthOffset((offset) => offset + 1)}
           nextDisabled={monthOffset >= 0}
           ariaLabel="Analytics month selector"
+          size="sm"
         />
       </div>
 
@@ -62,24 +62,24 @@ export function AnalyticsView() {
         />
       ) : (
         <>
-          <FinanceSection id="analytics-summary" title="Summary" description={`Your ${monthLabel(monthOffset)} totals.`}>
+          <section id="analytics-summary" aria-label={`${monthLabel(monthOffset)} totals`}>
             <AnalyticsSummaryCards totals={summary.totals} />
-          </FinanceSection>
+          </section>
 
-          <FinanceSection id="analytics-trend" title="Cash flow trend" description="Daily income and expenses across the selected month.">
+          <FinanceSection id="analytics-trend" title="Cash flow trend">
             <CashFlowTrendChart data={summary.dailyTrend} />
           </FinanceSection>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <FinanceSection id="analytics-categories" title="Category distribution" description="Share of this month's expenses by category.">
+            <FinanceSection id="analytics-categories" title="Spending by category">
               <CategoryDistribution categories={summary.categories} />
             </FinanceSection>
-            <FinanceSection id="analytics-payment-methods" title="Payment methods" description="Share of this month's expenses by how you paid.">
+            <FinanceSection id="analytics-payment-methods" title="Payment methods">
               <PaymentMethodBreakdown paymentMethods={summary.paymentMethods} />
             </FinanceSection>
           </div>
 
-          <FinanceSection id="analytics-comparison" title="Month comparison" description="How this month compares with the previous one.">
+          <FinanceSection id="analytics-comparison" title="Compared with last month">
             <MonthComparison
               monthLabel={monthLabel(monthOffset)}
               previousMonthLabel={monthLabel(monthOffset - 1)}

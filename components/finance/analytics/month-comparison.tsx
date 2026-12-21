@@ -59,7 +59,7 @@ export function MonthComparison({
               <p className="mt-0.5 text-xs text-muted-foreground">{krw.format(row.previous)} last month</p>
             </div>
             <div className="max-w-full text-right">
-              <p className="[overflow-wrap:anywhere] font-mono text-sm font-semibold tabular-nums">{krw.format(row.current)}</p>
+              <p className="[overflow-wrap:anywhere] money text-sm font-semibold tabular-nums">{krw.format(row.current)}</p>
               <div className="mt-0.5">
                 <DeltaPill current={row.current} previous={row.previous} invert={row.invert} />
               </div>
@@ -69,7 +69,7 @@ export function MonthComparison({
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <p className="text-sm font-medium">Savings rate</p>
           <div className="shrink-0 text-right">
-            <p className="font-mono text-sm font-semibold tabular-nums">{totals.savingsRatePct}%</p>
+            <p className="money text-sm font-semibold tabular-nums">{totals.savingsRatePct}%</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{previousTotals.savingsRatePct}% last month</p>
           </div>
         </div>

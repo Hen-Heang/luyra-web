@@ -25,10 +25,5 @@ export default async function FinancePage() {
     }),
   ]);
 
-  return (
-    <div className="space-y-6 lg:space-y-7">
-      <GreetingHeader user={appUser} />
-      <FinanceOverview initialMonth={month} initialSummary={summary} />
-    </div>
-  );
+  return <FinanceOverview initialMonth={month} initialSummary={summary} greeting={<GreetingHeader user={appUser} />} />;
 }

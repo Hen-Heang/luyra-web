@@ -1,18 +1,5 @@
-import { FinanceSettingsForm } from "@/components/finance/settings/finance-settings-form";
-import { PushNotificationSettings } from "@/components/finance/settings/push-notification-settings";
-import { FinanceSection } from "@/components/finance/ui/finance-primitives";
+import { SettingsIndex } from "@/components/finance/settings/settings-index";
 
 export default function FinanceSettingsPage() {
-  return (
-    <div className="space-y-6">
-      <FinanceSettingsForm />
-      <FinanceSection
-        id="settings-push-notifications"
-        title="Push notifications"
-        description="Optional browser alerts for important Finance status changes. Notification permission is requested only when you enable it."
-      >
-        <PushNotificationSettings />
-      </FinanceSection>
-    </div>
-  );
+  return <SettingsIndex />;
 }

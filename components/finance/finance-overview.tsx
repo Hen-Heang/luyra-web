@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
-  ArrowDownRight,
+  ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
-  CalendarDays,
   CheckCircle2,
+  ChevronRight,
   CircleAlert,
-  Clock3,
   Eye,
   Gauge,
   HelpCircle,
@@ -18,12 +17,9 @@ import {
   PiggyBank,
   Plus,
   ReceiptText,
-  Scale,
   Sparkles,
   Sprout,
   Tags,
-  TriangleAlert,
-  WalletCards,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -31,8 +27,6 @@ import {
   FinanceEmptyState,
   FinanceErrorState,
   AmountText,
-  FinanceMetricCard,
-  FinanceMetricGrid,
   FinanceProgress,
   FinanceSection,
   MonthSelector,
@@ -48,9 +42,7 @@ import { cn } from "@/lib/utils";
 import type {
   BudgetPerformance,
   BudgetHealth,
-  CategoryAmount,
   DailyBudgetGuide,
-  DailySpendingPoint,
   FinanceBucketHealth,
   FinancialHealthSummary,
   FinanceOverviewSummary,
@@ -139,43 +131,41 @@ function FinancialHealthBucketCard({ health }: { health: FinanceBucketHealth }) 
   const targetLabel = `${health.direction === "maximum" ? "max" : "min"} ${health.targetPercentage}%`;
 
   return (
-    <div className="rounded-2xl border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-finance-chart/10 text-finance-chart">
-            <Icon className="size-4" aria-hidden="true" />
-          </span>
-          <p className="truncate text-sm font-semibold">{meta.label}</p>
+    <li className="flex items-center gap-3 px-3 py-3 sm:px-4">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-finance-chart/12 text-brand-text">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm font-medium">{meta.label}</p>
+          <p className="money shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+            <span className="text-sm font-semibold text-foreground">{pctLabel}</span> / {targetLabel}
+          </p>
         </div>
-        {health.status !== "unavailable" && (
-          <span className={cn("shrink-0 rounded-full border border-current/20 px-2 py-0.5 text-[11px] font-semibold", BUCKET_STATUS_TEXT_CLASS[health.status])}>
-            {status.label}
-          </span>
-        )}
+        <div className="mt-1.5">
+          <FinanceProgress
+            value={bucketProgressValue(health)}
+            label={`${meta.label} is ${pctLabel} of income against a ${targetLabel} guideline`}
+            tone={status.tone}
+          />
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          {health.status !== "unavailable" ? (
+            <span className={cn("font-medium", BUCKET_STATUS_TEXT_CLASS[health.status])}>{status.label}</span>
+          ) : (
+            <span className="text-muted-foreground">No income yet</span>
+          )}
+          <span className="money text-muted-foreground">{krw.format(health.amountKrw)}</span>
+        </div>
       </div>
-
-      <p className="mt-3 font-mono text-2xl font-semibold leading-none tabular-nums">
-        {pctLabel}
-        <span className="ml-1.5 text-xs font-medium text-muted-foreground">/ {targetLabel}</span>
-      </p>
-
-      <div className="mt-3">
-        <FinanceProgress
-          value={bucketProgressValue(health)}
-          label={`${meta.label} is ${pctLabel} of income against a ${targetLabel} guideline`}
-          tone={status.tone}
-        />
-      </div>
-
-      <p className="mt-2 text-xs text-muted-foreground">{krw.format(health.amountKrw)}</p>
-    </div>
+    </li>
   );
 }
 
 function UnclassifiedSpendingBanner({ amountKrw }: { amountKrw: number }) {
   return (
     <Link
-      href="/finance/settings#settings-categories"
+      href="/finance/settings/categories"
       className="flex items-center gap-3 rounded-2xl border border-warning/25 bg-warning/5 p-4 transition-colors hover:bg-warning/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning">
@@ -197,10 +187,10 @@ function AddIncomePrompt() {
         <p className="text-sm font-semibold text-foreground">No income logged for this month yet</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Add your income to see how it compares against your Essentials, Lifestyle, and Future guidelines.</p>
       </div>
-      <Link href="/finance/transactions" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 shrink-0")}>
+      <button type="button" onClick={openQuickAdd} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 shrink-0")}>
         <Plus className="size-4" aria-hidden="true" />
         Add income
-      </Link>
+      </button>
     </div>
   );
 }
@@ -212,14 +202,14 @@ export function FinancialHealthSection({ summary }: { summary: FinanceOverviewSu
     <FinanceSection
       id="finance-health"
       title="Financial health"
-      description="Protect essentials, prepare for what's ahead, grow your future, and enjoy the rest."
+      description="Share of income for essentials, lifestyle and future savings."
       action={<OverallStatusPill status={health.overallStatus} />}
     >
-      <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-3">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card" aria-label="Spending guidelines">
         <FinancialHealthBucketCard health={health.essential} />
         <FinancialHealthBucketCard health={health.lifestyle} />
         <FinancialHealthBucketCard health={health.future} />
-      </div>
+      </ul>
 
       {health.unclassifiedKrw > 0 && <UnclassifiedSpendingBanner amountKrw={health.unclassifiedKrw} />}
 
@@ -242,351 +232,201 @@ export function FinancialHealthSection({ summary }: { summary: FinanceOverviewSu
 
 function OverviewLoading() {
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" aria-busy="true" aria-label="Loading Finance summary">
-      <div className="h-64 rounded-2xl bg-secondary motion-safe:animate-pulse lg:h-auto" />
-      <FinanceMetricGrid columns={2}>
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="h-36 rounded-2xl bg-secondary motion-safe:animate-pulse" />
-        ))}
-      </FinanceMetricGrid>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" aria-busy="true" aria-label="Loading Finance summary">
+      <div className="h-52 rounded-2xl bg-secondary motion-safe:animate-pulse" />
+      <div className="h-52 rounded-2xl bg-secondary motion-safe:animate-pulse" />
+      <div className="h-72 rounded-2xl bg-secondary motion-safe:animate-pulse lg:col-span-1" />
     </div>
   );
 }
 
 function entryCountLabel(count: number): string {
-  return `${count} ${count === 1 ? "transaction" : "transactions"}`;
+  return `${count} ${count === 1 ? "entry" : "entries"}`;
 }
 
-function NetCashFlowCard({ totals }: { totals: MonthTotals }) {
-  const largestFlow = Math.max(totals.totalIncomeKrw, totals.totalExpenseKrw, 1);
-  const incomeWidth = Math.min(Math.max((totals.totalIncomeKrw / largestFlow) * 100, 0), 100);
-  const expenseWidth = Math.min(Math.max((totals.totalExpenseKrw / largestFlow) * 100, 0), 100);
-  const netTone = totals.netCashFlowKrw > 0 ? "text-success" : totals.netCashFlowKrw < 0 ? "text-destructive" : "text-foreground";
-  const positionLabel = totals.netCashFlowKrw > 0
-    ? "Positive cash flow"
-    : totals.netCashFlowKrw < 0
-      ? "Expenses are above income"
-      : "Income and expenses are balanced";
-
-  return (
-    <div className="flex h-full min-w-0 flex-col rounded-2xl border bg-card p-4 shadow-sm sm:p-5" aria-labelledby="net-cash-flow-title">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p id="net-cash-flow-title" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Net cash flow</p>
-          <p className={cn("mt-4 [overflow-wrap:anywhere] font-mono text-[clamp(1.75rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] tabular-nums", netTone)} title={signedKrw(totals.netCashFlowKrw)}>
-            <AmountText value={signedKrw(totals.netCashFlowKrw)} />
-          </p>
-          <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">{NET_DEFINITION}</p>
-        </div>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-finance-chart/10 text-finance-chart">
-          <WalletCards className="size-4" aria-hidden="true" />
-        </span>
-      </div>
-
-      <div className="mt-6 border-t pt-4">
-        <p className={cn("mb-3 text-xs font-medium", netTone)}>{positionLabel}</p>
-        <div
-          className="space-y-3"
-          role="img"
-          aria-label={`Income ${krw.format(totals.totalIncomeKrw)} compared with expenses ${krw.format(totals.totalExpenseKrw)}`}
-        >
-          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 xs:grid-cols-[4.5rem_minmax(0,1fr)_auto]" aria-hidden="true">
-            <span className="text-xs text-muted-foreground">Income</span>
-            <span className="h-2 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-success" style={{ width: `${incomeWidth}%` }} /></span>
-            <span className="col-span-2 break-words text-right font-mono text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalIncomeKrw)}</span>
-          </div>
-          <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 xs:grid-cols-[4.5rem_minmax(0,1fr)_auto]" aria-hidden="true">
-            <span className="text-xs text-muted-foreground">Expenses</span>
-            <span className="h-2 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-destructive/70" style={{ width: `${expenseWidth}%` }} /></span>
-            <span className="col-span-2 break-words text-right font-mono text-xs font-medium tabular-nums xs:col-span-1">{krw.format(totals.totalExpenseKrw)}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SavingsRateCard({ totals, health, dayOfMonth }: { totals: MonthTotals; health: SavingsRateHealth; dayOfMonth: number | null }) {
+/** Section 1: net cash flow, then income and expenses, each shown once. */
+function FinanceSummary({ totals, savingsHealth, dayOfMonth, monthName }: {
+  totals: MonthTotals;
+  savingsHealth: SavingsRateHealth;
+  dayOfMonth: number | null;
+  monthName: string;
+}) {
+  const netTone = totals.netCashFlowKrw > 0 ? "text-income" : totals.netCashFlowKrw < 0 ? "text-destructive" : "text-foreground";
   const readout = savingsRateReadout(totals.totalIncomeKrw, totals.savingsRatePct, dayOfMonth);
-  const tooEarly = readout.kind === "too_early";
-  const tone = tooEarly || health.status === "unavailable" ? "neutral" : health.status === "below" ? "warning" : "positive";
-  const delta = health.deltaPct === null ? null : Math.abs(health.deltaPct);
-
-  if (tooEarly) {
-    return (
-      <FinanceMetricCard
-        label="Savings rate"
-        value="Too early to tell"
-        icon={PiggyBank}
-        tone="neutral"
-        surfaceTone="neutral"
-        detail={totals.totalIncomeKrw > 0 ? `Shown from day 7 · goal ${health.targetRatePct}%` : "Add income to measure savings"}
-      />
-    );
-  }
 
   return (
-    <FinanceMetricCard
-      label="Savings rate"
-      value={readout.text}
-      icon={PiggyBank}
-      tone={tone}
-      surfaceTone="neutral"
-      detail={(
-        <div className="space-y-1.5">
-          <p>Goal {health.targetRatePct}%</p>
-          {health.status === "unavailable" ? (
-            <p>Add income to measure savings</p>
-          ) : health.status === "below" ? (
-            <p className="flex items-center gap-1.5 font-medium text-warning"><TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />{delta} points below target</p>
-          ) : (
-            <p className="flex items-center gap-1.5 font-medium text-success"><CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />{health.status === "on_target" ? "On target" : `${delta} points above target`}</p>
-          )}
+    <section aria-labelledby="finance-summary" className="flex h-full min-w-0 flex-col rounded-2xl border bg-card p-4 sm:p-5">
+      <h2 id="finance-summary" className="text-[13px] font-medium text-muted-foreground">
+        Net cash flow · {monthName}
+      </h2>
+      <p
+        className={cn("money mt-1 [overflow-wrap:anywhere] text-[clamp(1.875rem,9vw,2.25rem)] font-semibold leading-tight tracking-tight", netTone)}
+        title={NET_DEFINITION}
+      >
+        <AmountText value={signedKrw(totals.netCashFlowKrw)} />
+      </p>
+      <p className="sr-only">{NET_DEFINITION}</p>
+
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t pt-4">
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="flex size-5 items-center justify-center rounded-full bg-income/12 text-income"><ArrowDownLeft className="size-3" aria-hidden="true" /></span>
+            Income
+          </dt>
+          <dd className="money mt-1 [overflow-wrap:anywhere] text-lg font-semibold leading-tight sm:text-xl"><AmountText value={krw.format(totals.totalIncomeKrw)} /></dd>
+          <dd className="mt-0.5 text-xs text-muted-foreground">{entryCountLabel(totals.incomeTransactionCount)}</dd>
         </div>
-      )}
-    />
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="flex size-5 items-center justify-center rounded-full bg-foreground/[0.07] text-foreground"><ArrowUpRight className="size-3" aria-hidden="true" /></span>
+            Expenses
+          </dt>
+          <dd className="money mt-1 [overflow-wrap:anywhere] text-lg font-semibold leading-tight sm:text-xl"><AmountText value={krw.format(totals.totalExpenseKrw)} /></dd>
+          <dd className="mt-0.5 text-xs text-muted-foreground">{entryCountLabel(totals.expenseTransactionCount)}</dd>
+        </div>
+      </dl>
+
+      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+        <PiggyBank className="size-3.5 shrink-0" aria-hidden="true" />
+        {readout.kind === "rate" ? (
+          <>
+            <span>Savings rate <span className="money font-semibold text-foreground">{readout.text}</span></span>
+            <span aria-hidden="true">·</span>
+            <span className={savingsHealth.status === "below" ? "font-medium text-warning" : undefined}>goal {savingsHealth.targetRatePct}%</span>
+          </>
+        ) : (
+          <span>Savings rate shows once the month has income and a week of entries</span>
+        )}
+      </p>
+    </section>
   );
 }
 
-function BudgetHealthCard({ health }: { health: BudgetHealth | null }) {
+/**
+ * Section 2: one compact budget card. It merges what used to be three
+ * sections (Budget, Budget alerts, Daily budget): total left with progress,
+ * the daily allowance when the server provides one, and only the categories
+ * that need attention.
+ */
+function CompactBudget({ health, daily, budgets, isCurrentMonth }: {
+  health: BudgetHealth | null;
+  daily: DailyBudgetGuide | null;
+  budgets: BudgetPerformance[];
+  isCurrentMonth: boolean;
+}) {
   if (!health) {
     return (
-      <FinanceMetricCard
-        label="Budget"
-        value="Not set"
-        icon={Gauge}
-        surfaceTone="neutral"
-        detail={<Link href="/finance/budgets" className="inline-flex min-h-7 items-center font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Set category budgets →</Link>}
-      />
+      <section aria-labelledby="finance-budget" className="flex h-full flex-col justify-between gap-4 rounded-2xl border bg-card p-4 sm:p-5">
+        <div>
+          <h2 id="finance-budget" className="text-[13px] font-medium text-muted-foreground">Budget</h2>
+          <p className="mt-1 text-base font-semibold">No budget yet</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Set monthly limits to see what&rsquo;s left and a daily allowance.</p>
+        </div>
+        <Link href="/finance/budgets" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 self-start")}>
+          <Gauge aria-hidden="true" />
+          Set budget
+        </Link>
+      </section>
     );
   }
 
-  // The headline colour follows the TOTAL (see budgetHeadlineStatus); one
-  // category over its own limit is shown in its own row, not as a red headline.
   const headline = budgetHeadlineStatus(health.totalSpentKrw, health.totalBudgetKrw);
   const status = BUDGET_STATUS_META[headline];
-  const StatusIcon = status.icon;
-  const tone = headline === "ok" ? "neutral" : status.tone;
-  const value = health.remainingKrw >= 0 ? `${krw.format(health.remainingKrw)} left` : `${krw.format(Math.abs(health.remainingKrw))} over`;
-  const attentionLabel = health.attentionCount === 0
-    ? status.label
-    : `${health.attentionCount} ${health.attentionCount === 1 ? "category needs" : "categories need"} attention`;
+  const over = health.remainingKrw < 0;
+  const alerts = budgets.filter((budget) => budget.status !== "ok").sort((a, b) => b.usagePct - a.usagePct);
 
   return (
-    <FinanceMetricCard
-      label="Budget"
-      value={value}
-      icon={Gauge}
-      tone={tone}
-      valueTone={headline === "exceeded" ? "expense" : "neutral"}
-      surfaceTone="neutral"
-      detail={(
-        <div className="space-y-2.5">
-          <FinanceProgress value={health.usagePct} label={`Budget ${health.usagePct} percent used`} tone={status.tone} />
-          <p>{krw.format(health.totalSpentKrw)} of {krw.format(health.totalBudgetKrw)} used · {health.usagePct}%</p>
-          <p className={cn("flex items-center gap-1.5 font-medium", BUDGET_STATUS_TEXT_CLASS[headline])}><StatusIcon className="size-3.5 shrink-0" aria-hidden="true" />{attentionLabel}</p>
-        </div>
+    <section aria-labelledby="finance-budget" className="flex h-full min-w-0 flex-col rounded-2xl border bg-card p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="finance-budget" className="text-[13px] font-medium text-muted-foreground">Budget</h2>
+        <Link href="/finance/budgets" className="-my-2 inline-flex min-h-11 items-center gap-0.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Details <ChevronRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+      <p className={cn("money mt-0.5 text-2xl font-semibold leading-tight tracking-tight", headline === "exceeded" && "text-destructive")}>
+        <AmountText value={krw.format(Math.abs(health.remainingKrw))} />{" "}
+        <span className="ml-1 text-sm font-medium text-muted-foreground">{over ? "over" : "left"}</span>
+      </p>
+      <div className="mt-3">
+        <FinanceProgress value={health.usagePct} label={`Budget ${health.usagePct} percent used`} tone={headline === "ok" ? "neutral" : status.tone} />
+      </div>
+      <p className="money mt-2 text-xs text-muted-foreground">
+        {krw.format(health.totalSpentKrw)} of {krw.format(health.totalBudgetKrw)} · {health.usagePct}%
+      </p>
+
+      {daily && isCurrentMonth && (
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-xs text-muted-foreground">
+          <span className="money text-sm font-semibold text-foreground"><AmountText value={krw.format(daily.availablePerDayKrw)} /></span>
+          <span>a day for {daily.daysRemaining} days</span>
+          <span aria-hidden="true">·</span>
+          <span><span className="money font-medium text-foreground">{krw.format(daily.spentTodayKrw)}</span> today</span>
+          {daily.status !== "healthy" && (
+            <span className={cn("font-medium", daily.status === "watch" ? "text-warning" : "text-destructive")}>· {DAILY_BUDGET_META[daily.status].label}</span>
+          )}
+        </p>
       )}
-    />
+
+      {alerts.length > 0 && (
+        <ul className="mt-3 space-y-1" aria-label="Budgets needing attention">
+          {alerts.slice(0, 3).map((budget) => {
+            const meta = BUDGET_STATUS_META[budget.status];
+            const Icon = meta.icon;
+            return (
+              <li key={budget.categoryId} className="flex items-center gap-2 text-xs">
+                <Icon className={cn("size-3.5 shrink-0", BUDGET_STATUS_TEXT_CLASS[budget.status])} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate font-medium">{budget.categoryName}</span>
+                <span className={cn("money shrink-0 font-semibold", BUDGET_STATUS_TEXT_CLASS[budget.status])}>
+                  {meta.label} · {budget.usagePct}%
+                </span>
+              </li>
+            );
+          })}
+          {alerts.length > 3 && (
+            <li className="text-xs text-muted-foreground">+{alerts.length - 3} more in Budget</li>
+          )}
+        </ul>
+      )}
+    </section>
   );
 }
 
-function FinanceSummaryCards({ summary, dayOfMonth }: { summary: FinanceOverviewSummary; dayOfMonth: number | null }) {
-  return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <NetCashFlowCard totals={summary.totals} />
-      <FinanceMetricGrid columns={2}>
-        <FinanceMetricCard
-          label="Income"
-          value={krw.format(summary.totals.totalIncomeKrw)}
-          detail={entryCountLabel(summary.totals.incomeTransactionCount)}
-          icon={ArrowUpRight}
-          tone="positive"
-          valueTone="neutral"
-          surfaceTone="neutral"
-        />
-        <FinanceMetricCard
-          label="Expenses"
-          value={krw.format(summary.totals.totalExpenseKrw)}
-          detail={entryCountLabel(summary.totals.expenseTransactionCount)}
-          icon={ArrowDownRight}
-          tone="expense"
-          valueTone="neutral"
-          surfaceTone="neutral"
-        />
-        <SavingsRateCard totals={summary.totals} health={summary.savingsHealth} dayOfMonth={dayOfMonth} />
-        <BudgetHealthCard health={summary.budgetHealth} />
-      </FinanceMetricGrid>
-    </div>
-  );
+function transactionAmountLabel(transaction: Transaction): string {
+  return transactionAmount(transaction);
 }
 
-function DailyBudgetCard({ guide }: { guide: DailyBudgetGuide }) {
-  const { cardTone: tone, label: statusLabel } = DAILY_BUDGET_META[guide.status];
-  const toneClass = {
-    positive: "border-success/25 bg-success/5 text-success",
-    warning: "border-warning/25 bg-warning/5 text-warning",
-    expense: "border-destructive/25 bg-destructive/5 text-destructive",
-  }[tone];
-
-  return (
-    <div className={cn("rounded-2xl border p-4 sm:p-5", toneClass)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-background/60">
-            <Clock3 className="size-4" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-foreground">Daily spending guide</p>
-            <p className="text-xs text-muted-foreground">{guide.daysRemaining} days including today</p>
-          </div>
-        </div>
-        <span className="rounded-full border border-current/20 px-2.5 py-1 text-xs font-semibold">{statusLabel}</span>
-      </div>
-
-      <div className="mt-5 grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="pb-4 sm:pb-0 sm:pr-4">
-          <p className="text-xs text-muted-foreground">Available per day</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.availablePerDayKrw)}>{krw.format(guide.availablePerDayKrw)}</p>
-        </div>
-        <div className="py-4 sm:px-4 sm:py-0">
-          <p className="text-xs text-muted-foreground">Spent today</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-destructive tabular-nums" title={krw.format(guide.spentTodayKrw)}>{krw.format(guide.spentTodayKrw)}</p>
-        </div>
-        <div className="pt-4 sm:pl-4 sm:pt-0">
-          <p className="text-xs text-muted-foreground">Monthly remaining</p>
-          <p className="mt-1 break-words font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums" title={krw.format(guide.monthlyRemainingKrw)}>{krw.format(guide.monthlyRemainingKrw)}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BudgetAlerts({ budgets }: { budgets: BudgetPerformance[] }) {
-  const alerts = budgets.filter((budget) => budget.status !== "ok");
-  if (alerts.length === 0) {
-    return (
-      <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success"><Scale className="size-4" aria-hidden="true" /></span>
-        <div>
-          <p className="text-sm font-semibold">No budget alerts</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">Budgeted categories are below their watch threshold.</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      {alerts.map((budget) => {
-        const status = BUDGET_STATUS_META[budget.status];
-        return (
-          <Link key={budget.categoryId} href="/finance/budgets" className="block rounded-2xl border bg-card p-4 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <div className="flex items-center gap-3">
-              <CategoryIcon icon={budget.categoryIcon} color={budget.categoryColor} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-col items-start gap-1 xs:flex-row xs:items-center xs:justify-between xs:gap-3">
-                  <p className="truncate text-sm font-semibold">{budget.categoryName}</p>
-                  <span className={cn("text-xs font-semibold", status.tone === "expense" ? "text-destructive" : "text-warning")}>{status.label} · {budget.usagePct}%</span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{krw.format(budget.spentKrw)} of {krw.format(budget.budgetKrw)}</p>
-                <div className="mt-2"><FinanceProgress value={budget.usagePct} label={`${budget.categoryName} budget ${budget.usagePct}% used`} tone={status.tone} /></div>
-              </div>
-            </div>
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-function CategorySpending({ categories, budgets, totalExpense }: { categories: CategoryAmount[]; budgets: BudgetPerformance[]; totalExpense: number }) {
-  const budgetByCategory = new Map(budgets.map((budget) => [budget.categoryId, budget]));
-  if (categories.length === 0) {
-    return <FinanceEmptyState icon={WalletCards} title="No category spending yet" description="Expense categories will appear here as transactions are added." />;
-  }
-
-  return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="divide-y divide-border">
-        {categories.slice(0, 6).map((category) => {
-          const share = totalExpense > 0 ? (category.amountKrw / totalExpense) * 100 : 0;
-          const budget = category.categoryId ? budgetByCategory.get(category.categoryId) : undefined;
-          return (
-            <div key={category.categoryId ?? category.categoryName} className="p-4">
-              <div className="flex items-center gap-3">
-                <CategoryIcon icon={category.categoryIcon} color={category.categoryColor} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-col items-start gap-1 xs:flex-row xs:justify-between xs:gap-4">
-                    <div className="w-full min-w-0 xs:w-auto">
-                      <p className="truncate text-sm font-semibold">{category.categoryName}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{share.toFixed(0)}% of expenses{budget ? ` · ${budget.usagePct}% of budget` : " · No category budget"}</p>
-                    </div>
-                    <p className="break-words font-mono text-sm font-semibold tabular-nums">{krw.format(category.amountKrw)}</p>
-                  </div>
-                  <div className="mt-2.5"><FinanceProgress value={share} label={`${category.categoryName} is ${share.toFixed(0)}% of expenses`} color={category.categoryColor} /></div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function SpendingTrend({ data }: { data: DailySpendingPoint[] }) {
-  const width = 620;
-  const height = 180;
-  const max = Math.max(1, ...data.map((point) => point.amountKrw));
-  const points = data.map((point, index) => ({
-    ...point,
-    x: data.length <= 1 ? 0 : (index / (data.length - 1)) * width,
-    y: height - (point.amountKrw / max) * (height - 12),
-  }));
-  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
-  const areaPath = points.length > 0 ? `${linePath} L ${width} ${height} L 0 ${height} Z` : "";
-  const activeDays = data.filter((point) => point.amountKrw > 0).length;
-  const peak = data.reduce((highest, point) => point.amountKrw > highest.amountKrw ? point : highest, data[0] ?? { date: "", amountKrw: 0 });
-
-  return (
-    <div className="rounded-2xl border bg-card p-4 sm:p-5">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-xs text-muted-foreground">Peak day</p><p className="mt-1 font-mono text-lg font-semibold tabular-nums">{krw.format(peak.amountKrw)}</p></div>
-        <p id="spending-trend-summary" className="text-xs text-muted-foreground">Spending on {activeDays} of {data.length} days</p>
-      </div>
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-48 w-full overflow-visible" role="img" aria-labelledby="spending-trend-title spending-trend-summary" preserveAspectRatio="none">
-        <title id="spending-trend-title">Daily expense trend</title>
-        <defs><linearGradient id="finance-overview-trend" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--finance-chart)" stopOpacity="0.28" /><stop offset="100%" stopColor="var(--finance-chart)" stopOpacity="0" /></linearGradient></defs>
-        {[0, 0.5, 1].map((position) => <line key={position} x1="0" x2={width} y1={height * position} y2={height * position} stroke="var(--border)" strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />)}
-        {areaPath ? <path d={areaPath} fill="url(#finance-overview-trend)" /> : null}
-        {linePath ? <path d={linePath} fill="none" stroke="var(--finance-chart)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /> : null}
-      </svg>
-      <div className="mt-2 flex justify-between text-[11px] text-muted-foreground"><span>Day 1</span><span>Day {data.length}</span></div>
-    </div>
-  );
-}
-
+/** Section 3: the latest entries, one quiet list. */
 function RecentActivity({ transactions }: { transactions: Transaction[] }) {
-  if (transactions.length === 0) {
-    return <FinanceEmptyState icon={ReceiptText} title="No transactions yet" description="Add your first income or expense to start your Finance overview." action={<Link href="/finance/transactions" className={buttonVariants({ variant: "outline", size: "sm" })}>Open Transactions</Link>} />;
-  }
-
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="divide-y divide-border">
-        {transactions.map((transaction) => (
-          <Link key={transaction.id} href="/finance/transactions" className="flex min-h-16 items-start gap-2 px-3 py-3 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring xs:items-center xs:gap-3 xs:px-4">
-            <CategoryIcon icon={transaction.categoryIcon} color={transaction.categoryColor} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{transaction.description || "Untitled transaction"}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{transaction.categoryName || (transaction.type === "income" ? "Income" : "Uncategorized")} · {formatTransactionDate(transaction)}</p>
-            </div>
-            <p className={cn("max-w-[48%] shrink-0 [overflow-wrap:anywhere] text-right font-mono text-xs font-semibold tracking-tight tabular-nums xs:text-sm", transaction.type === "income" ? "text-success" : "text-foreground")}><AmountText value={transactionAmount(transaction)} /></p>
-          </Link>
-        ))}
+    <section aria-labelledby="finance-recent-activity" className="min-w-0">
+      <div className="mb-2 flex items-center justify-between gap-3 px-1">
+        <h2 id="finance-recent-activity" className="text-base font-semibold tracking-tight">Recent activity</h2>
+        <Link href="/finance/transactions" className="-my-2 inline-flex min-h-11 items-center gap-0.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          View all <ChevronRight className="size-3.5" aria-hidden="true" />
+        </Link>
       </div>
-    </div>
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card">
+        {transactions.map((transaction) => (
+          <li key={transaction.id}>
+            <Link
+              href="/finance/transactions"
+              className="flex min-h-15 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4"
+            >
+              <CategoryIcon icon={transaction.categoryIcon} color={transaction.categoryColor} className="size-9 text-base" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{transaction.description || "Untitled transaction"}</span>
+                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                  {transaction.categoryName || (transaction.type === "income" ? "Income" : "Uncategorized")} · {formatTransactionDate(transaction)}
+                </span>
+              </span>
+              <span className={cn("money shrink-0 text-right text-sm font-semibold", transaction.type === "income" ? "text-income" : "text-foreground")}>
+                <span className="sr-only">{transaction.type === "income" ? "Income " : "Expense "}</span>
+                <AmountText value={transactionAmountLabel(transaction)} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -602,13 +442,22 @@ function overviewErrorMessage(error: unknown): string {
   return "We couldn't load your Finance overview. Try again in a moment.";
 }
 
+/**
+ * Home. Answers four questions in order: net cash flow, income vs expenses,
+ * budget left, and what was spent recently. Category breakdowns (including
+ * the largest expense) and charts live in Reports.
+ * `greeting` is the server-rendered identity strip, placed beside the month
+ * selector so the page has one header row.
+ */
 export function FinanceOverview({
   initialMonth,
   initialSummary,
+  greeting,
 }: {
   /** YYYY-MM that the server prefetched `initialSummary` for. */
   initialMonth?: string;
   initialSummary?: FinanceOverviewSummary;
+  greeting?: React.ReactNode;
 }) {
   const [monthOffset, setMonthOffset] = useState(0);
   const month = monthKey(monthOffset);
@@ -623,70 +472,58 @@ export function FinanceOverview({
   // month with nothing to show becomes the error state.
   const summary = overview.data ?? null;
   const error = overview.isError && !overview.data ? overviewErrorMessage(overview.error) : null;
+  const monthName = monthLabel(monthOffset);
 
   useEffect(() => {
     if (overview.error) console.error("[finance] overview request failed", overview.error);
   }, [overview.error]);
 
   return (
-    <div className="space-y-6 lg:space-y-7">
-      <FinanceSection
-        id="finance-summary"
-        title="Summary"
-        description="Your money at a glance."
-        action={(
-          <MonthSelector
-            label={monthLabel(monthOffset)}
-            onPrevious={() => setMonthOffset((offset) => offset - 1)}
-            onNext={() => setMonthOffset((offset) => offset + 1)}
-            nextDisabled={monthOffset >= 0}
-            ariaLabel="Finance month selector"
-          />
-        )}
-      >
-        {error ? (
-          <FinanceErrorState
-            title="Finance overview unavailable"
-            description={error}
-            onRetry={() => void overview.refetch()}
-          />
-        ) : !summary ? <OverviewLoading /> : <FinanceSummaryCards summary={summary} dayOfMonth={monthOffset === 0 ? new Date().getDate() : null} />}
-      </FinanceSection>
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 xs:justify-between">
+        <div className="hidden min-w-0 flex-1 xs:block">{greeting}</div>
+        <MonthSelector
+          label={monthName}
+          onPrevious={() => setMonthOffset((offset) => offset - 1)}
+          onNext={() => setMonthOffset((offset) => offset + 1)}
+          nextDisabled={monthOffset >= 0}
+          ariaLabel="Finance month selector"
+          size="sm"
+        />
+      </div>
 
-      {summary ? (
-        <>
+      {error ? (
+        <FinanceErrorState title="Finance overview unavailable" description={error} onRetry={() => void overview.refetch()} />
+      ) : !summary ? (
+        <OverviewLoading />
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-5">
+          <FinanceSummary
+            totals={summary.totals}
+            savingsHealth={summary.savingsHealth}
+            dayOfMonth={monthOffset === 0 ? new Date().getDate() : null}
+            monthName={monthName}
+          />
+          <CompactBudget
+            health={summary.budgetHealth}
+            daily={summary.dailyBudget}
+            budgets={summary.budgetPerformance}
+            isCurrentMonth={monthOffset === 0}
+          />
           {summary.totals.transactionCount === 0 ? (
-            <FinanceEmptyState
-              icon={ReceiptText}
-              title={`No transactions in ${monthLabel(monthOffset)}`}
-              description="Log your first income or expense — it takes a few seconds."
-              action={<button type="button" onClick={openQuickAdd} className={buttonVariants({ size: "sm" })}>Add a transaction</button>}
-            />
+            <div className="lg:col-span-2">
+              <FinanceEmptyState
+                icon={ReceiptText}
+                title={`No transactions in ${monthName}`}
+                description="Log your first income or expense. It takes a few seconds."
+                action={<button type="button" onClick={openQuickAdd} className={buttonVariants({ size: "sm" })}>Add your first entry</button>}
+              />
+            </div>
           ) : (
-            <FinanceSection id="finance-recent-activity" title="Recent activity" description="Latest income and expenses for this month." action={<Link href="/finance/transactions" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">View all <ArrowRight className="size-3.5" aria-hidden="true" /></Link>}><RecentActivity transactions={summary.recentTransactions} /></FinanceSection>
+            <RecentActivity transactions={summary.recentTransactions} />
           )}
-
-          <FinanceSection id="finance-budget-alerts" title="Budget alerts" description="Categories at or above their watch threshold."><BudgetAlerts budgets={summary.budgetPerformance} /></FinanceSection>
-
-          <FinanceSection id="finance-daily-budget" title="Daily budget" description="A deterministic guide based on your remaining category budgets.">
-            {summary.dailyBudget ? <DailyBudgetCard guide={summary.dailyBudget} /> : (
-              <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground"><CalendarDays className="size-4" aria-hidden="true" /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{monthOffset === 0 ? "Set category budgets to unlock your daily guide" : "Daily guide is available for the current month"}</p><p className="mt-0.5 text-xs text-muted-foreground">Past months are in Reports.</p></div>
-                {monthOffset === 0 ? <Link href="/finance/budgets" className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold text-foreground underline-offset-4 hover:underline">Budget</Link> : null}
-              </div>
-            )}
-          </FinanceSection>
-
-          {summary.totals.transactionCount > 0 && (
-            <FinanceSection id="finance-spending" title="Spending" description="Where your expenses went and how each category relates to its budget." action={<Link href="/finance/analytics" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">Reports <ArrowRight className="size-3.5" aria-hidden="true" /></Link>}><CategorySpending categories={summary.categories} budgets={summary.budgetPerformance} totalExpense={summary.totals.totalExpenseKrw} /></FinanceSection>
-          )}
-
-          {summary.totals.transactionCount > 0 && (
-            <FinanceSection id="finance-trends" title="Daily spending" description="Expenses per day across the selected month."><SpendingTrend data={summary.dailySpending} /></FinanceSection>
-          )}
-        </>
-      ) : null}
+        </div>
+      )}
     </div>
   );
 }

@@ -29,7 +29,17 @@
   --destructive-foreground: #fafafa;
   --success: #047857;
   --warning: #b45309;
-  --finance-chart: #2563eb;
+  /* Luyra emerald. `--brand` is the ribbon colour, used as a fill (the Add
+     action, progress, active markers) with charcoal on top. Emerald text on a
+     light surface fails contrast, so text uses `--brand-text`, a darker step. */
+  --brand: #10c68a;
+  --brand-foreground: #18181b;
+  --brand-text: #047857;
+  /* Money semantics. Income and expense are also told apart by sign and icon,
+     never by colour alone. */
+  --income: #047857;
+  --expense: #18181b;
+  --finance-chart: #10c68a;
   --sidebar: #ffffff;
   --radius: 0.625rem;
   /* Geometry of the floating mobile tab bar, defined once so the three things
@@ -91,6 +101,11 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-finance-chart: var(--finance-chart);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-text: var(--brand-text);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
   --color-sidebar: var(--sidebar);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -122,7 +137,12 @@
   --ring: #52525b;
   --success: #34d399;
   --warning: #fbbf24;
-  --finance-chart: #60a5fa;
+  --brand: #10c68a;
+  --brand-foreground: #0a0a0b;
+  --brand-text: #34d399;
+  --income: #34d399;
+  --expense: #fafafa;
+  --finance-chart: #10c68a;
   --sidebar: #131316;
   --chart-series-1: #3987e5;
   --chart-series-2: #d95926;
@@ -142,6 +162,23 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+/* Financial figures: Geist Sans with tabular (fixed-width) digits, so amounts
+   line up in columns without the spaced-out look of a monospace face. */
+.money {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* iOS Safari zooms focused form controls whose rendered text is below 16px.

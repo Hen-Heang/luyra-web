@@ -23,7 +23,7 @@ describe("v2 navigation", () => {
     ["/finance/savings", "Budget"],
     ["/finance/analytics", "Reports"],
     ["/finance/review", "Reports"],
-    ["/finance/subscriptions", "Reports"],
+    ["/finance/subscriptions", "Transactions"],
   ])("lights exactly one destination for %s", (pathname, label) => {
     expect(getActivePrimaryItem(pathname)?.label).toBe(label);
     expect(bottomTabs[getActiveBottomTabIndex(pathname)].label).toBe(label);
@@ -36,13 +36,11 @@ describe("v2 navigation", () => {
 
   it("shows section tabs only for sections with several pages", () => {
     expect(getSectionTabs("/finance/savings")?.map((t) => t.label)).toEqual(["Budget", "Savings"]);
-    expect(getSectionTabs("/finance/review")?.map((t) => t.href)).toEqual([
-      "/finance/analytics",
-      "/finance/review",
-      "/finance/subscriptions",
-    ]);
+    expect(getSectionTabs("/finance/review")?.map((t) => t.href)).toEqual(["/finance/analytics", "/finance/review"]);
+    expect(getSectionTabs("/finance/transactions")?.map((t) => t.label)).toEqual(["All", "Recurring"]);
+    expect(getSectionTabs("/finance/subscriptions")?.map((t) => t.href)).toEqual(["/finance/transactions", "/finance/subscriptions"]);
     expect(getSectionTabs("/finance")).toBeNull();
-    expect(getSectionTabs("/finance/transactions")).toBeNull();
+    expect(getSectionTabs("/finance/settings")).toBeNull();
   });
 
   it("treats section pages as roots (no back button) and unknown paths as details", () => {

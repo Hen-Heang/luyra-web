@@ -49,7 +49,7 @@ export function MobileBottomNav({ pathname, className }: { pathname: string; cla
                       onClick={openQuickAdd}
                       aria-label="Add transaction"
                       aria-haspopup="dialog"
-                      className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-black/15 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
+                      className="flex size-12 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-md shadow-emerald-900/20 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
                     >
                       <Plus className="size-6" strokeWidth={2.4} aria-hidden />
                     </button>

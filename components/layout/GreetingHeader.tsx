@@ -10,23 +10,23 @@ import type { AppUser } from "@/types/user";
  * page's `h1`, so this reads as an identity strip rather than a second title.
  */
 export function GreetingHeader({ user, className }: { user: AppUser; className?: string }) {
-  const { label, emoji } = greetingFor(user.timezone);
+  const { label } = greetingFor(user.timezone);
   const name = user.displayName?.trim() || user.email.split("@")[0]!;
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <UserAvatar
         href={accountItem.href}
-        className="size-10 rounded-full"
+        className="size-9 rounded-full"
         email={user.email}
         name={user.displayName}
         avatarUrl={user.avatarUrl}
       />
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-muted-foreground">
-          {label} {emoji}
+          {label}
         </p>
-        <p className="truncate text-lg font-bold uppercase tracking-tight text-foreground sm:text-xl">{name}</p>
+        <p className="truncate text-base font-semibold tracking-tight text-foreground">{name}</p>
       </div>
     </div>
   );

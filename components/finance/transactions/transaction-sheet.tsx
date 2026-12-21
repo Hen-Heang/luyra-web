@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Loader2, Plus, RefreshCw, Save, WalletCards } from "lucide-react";
+import { ChevronDown, Loader2, RefreshCw, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,10 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { CategoryIcon } from "@/components/finance/ui/finance-primitives";
 import { TemplateStrip } from "@/components/finance/transactions/template-strip";
 import { AmountInput } from "@/components/finance/transactions/amount-input";
+import { CategoryPicker } from "@/components/finance/transactions/category-picker";
 import { DescriptionSuggestions } from "@/components/finance/transactions/description-suggestions";
 import type { DescriptionSuggestion } from "@/lib/api/finance";
 import { QUICK_AMOUNTS, groupAmount, sanitizeAmount } from "@/lib/finance/amount-entry";
-import { krw, usd } from "@/lib/finance-format";
+import { krw } from "@/lib/finance-format";
 import { exchangeRateQuery } from "@/lib/query/finance-queries";
 import { createSubmitLock } from "@/lib/submit-lock";
 import { collapsedCategories, defaultPaymentMethodId, orderByRecentUse, type EntryHints } from "@/lib/finance/entry-hints";
@@ -46,9 +47,12 @@ export function TransactionSheet({
   onSaveTemplate,
   onDeleteTemplate,
   entryHints,
+  onDelete,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
+  /** Edit mode only: asks the caller to confirm and delete this transaction. */
+  onDelete?: () => void;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
@@ -64,8 +68,8 @@ export function TransactionSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" size="form">
         <SheetHeader className="pr-16">
-          <SheetTitle>{mode === "create" ? "New transaction" : "Edit transaction"}</SheetTitle>
-          <SheetDescription>
+          <SheetTitle className="text-[17px]">{mode === "create" ? "Add transaction" : "Edit transaction"}</SheetTitle>
+          <SheetDescription className="sr-only">
             {mode === "create" ? "Record income or an expense." : "Update the details for this transaction."}
           </SheetDescription>
         </SheetHeader>
@@ -82,6 +86,7 @@ export function TransactionSheet({
             onDeleteTemplate={onDeleteTemplate}
             entryHints={entryHints}
             onOpenChange={onOpenChange}
+            onDelete={onDelete}
           />
         )}
       </SheetContent>
@@ -100,10 +105,12 @@ function TransactionSheetFields({
   onDeleteTemplate,
   onOpenChange,
   entryHints,
+  onDelete,
 }: {
   mode: "create" | "edit";
   transaction?: Transaction;
   entryHints?: EntryHints;
+  onDelete?: () => void;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   templates: TransactionTemplate[];
@@ -132,7 +139,7 @@ function TransactionSheetFields({
     fallback: cachedRate?.fallback ?? false,
   });
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? "");
-  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [description, setDescription] = useState(transaction?.description ?? "");
   // Opens on typing, closes on pick or Escape — so suggestions don't show for
   // a pre-filled edit until the user actually changes the text.
@@ -146,11 +153,12 @@ function TransactionSheetFields({
   );
   const paymentMethodId = paymentMethodChoice ?? defaultPaymentMethodId(paymentMethods, entryHints);
   const [note, setNote] = useState(transaction?.note ?? "");
-  // The note field stays tucked behind a link until it's wanted.
-  const [noteOpen, setNoteOpen] = useState(note !== "");
-  // The rate editor is folded into a one-line summary; USD entries open with
-  // it shown since the rate decides the stored KRW amount.
-  const [rateOpen, setRateOpen] = useState(currency === "USD");
+  // Note and "save as template" wait behind "More details"; an entry that
+  // already has a note opens with it shown.
+  const [moreOpen, setMoreOpen] = useState(note !== "");
+  // The rate editor is folded into a one-line summary (≈ KRW and the rate);
+  // it opens on tap, or by itself when the live rate cannot be fetched.
+  const [rateOpen, setRateOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savingTemplate, setSavingTemplate] = useState(false);
@@ -166,17 +174,15 @@ function TransactionSheetFields({
   const hasValidAmount = amount.trim() !== "" && Number.isFinite(parsedAmount) && parsedAmount > 0;
   const hasValidRate = exchangeRate.trim() !== "" && Number.isFinite(parsedExchangeRate) && parsedExchangeRate > 0;
   const previewKrw = currency === "USD" && hasValidAmount && hasValidRate ? Math.round(parsedAmount * parsedExchangeRate) : null;
-  const previewUsd = currency === "KRW" && hasValidAmount && hasValidRate ? parsedAmount / parsedExchangeRate : null;
 
   // Recently used categories first, so the usual pick is in the first row.
   const availableCategories = orderByRecentUse(
     categories.filter((category) => category.type === type || category.type === "both"),
     entryHints?.recentCategoryIds[type] ?? []
   );
-  // Collapsed, the picker shows the usual few; "Show all" expands it in place.
-  // (It used to be a capped box that scrolled inside the scrolling sheet.)
-  const collapsed = collapsedCategories(availableCategories, categoryId);
-  const shownCategories = showAllCategories ? availableCategories : collapsed.visible;
+  // Inline, the usual six (plus the selected one); "All" opens a searchable
+  // picker over the sheet, so the form never grows to the full list.
+  const shownCategories = collapsedCategories(availableCategories, categoryId).visible;
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -255,7 +261,6 @@ function TransactionSheetFields({
     setCurrency(next);
     // KRW has no minor unit, so "12.50" becomes "12".
     setAmount((current) => sanitizeAmount(current, next));
-    if (next === "USD") setRateOpen(true);
     if (next === "USD" && exchangeRate.trim() === "" && rateFetch.state !== "loading") {
       void fetchLiveRate();
     }
@@ -353,21 +358,21 @@ function TransactionSheetFields({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pt-1 pb-4">
         {mode === "create" && <TemplateStrip templates={templates} onApply={applyTemplate} onDelete={onDeleteTemplate} />}
 
-        <div className="grid grid-cols-2 gap-1 rounded-xl border bg-secondary p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary/70 p-1" role="radiogroup" aria-label="Transaction type">
           {(["expense", "income"] as const).map((option) => (
             <button
               key={option}
               type="button"
+              role="radio"
+              aria-checked={type === option}
               onClick={() => handleTypeChange(option)}
               className={cn(
-                "min-h-11 rounded-lg text-sm font-semibold capitalize transition-colors active:scale-[0.98]",
+                "min-h-10 rounded-lg text-sm font-semibold capitalize transition-colors",
                 type === option
-                  ? option === "expense"
-                    ? "bg-destructive text-destructive-foreground shadow-sm"
-                    : "bg-success text-white shadow-sm"
+                  ? cn("bg-background shadow-sm", option === "expense" ? "text-foreground" : "text-income")
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -376,26 +381,22 @@ function TransactionSheetFields({
           ))}
         </div>
 
-        <div
-          className={cn(
-            "rounded-2xl border p-3 transition-colors sm:p-4",
-            type === "expense" ? "border-destructive/20 bg-destructive/[0.03]" : "border-success/25 bg-success/[0.04]"
-          )}
-        >
+        <div>
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="transaction-amount" className="text-muted-foreground">
               {type === "expense" ? "Amount spent" : "Amount received"}
             </Label>
-            <div className="flex gap-1 rounded-lg border bg-card p-0.5">
+            <div className="flex gap-0.5 rounded-lg bg-secondary/70 p-0.5" role="radiogroup" aria-label="Currency">
               {(["KRW", "USD"] as const).map((option) => (
                 <button
                   key={option}
                   type="button"
+                  role="radio"
+                  aria-checked={currency === option}
                   onClick={() => handleCurrencyChange(option)}
-                  aria-pressed={currency === option}
                   className={cn(
-                    "min-h-11 rounded-md px-2.5 text-xs font-semibold transition-colors sm:min-h-7",
-                    currency === option ? "bg-secondary text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    "min-h-9 min-w-12 rounded-md px-2 text-xs font-semibold transition-colors sm:min-h-7",
+                    currency === option ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {option}
@@ -403,7 +404,7 @@ function TransactionSheetFields({
               ))}
             </div>
           </div>
-          <div className="mt-1">
+          <div className="mt-1 border-b pb-1 focus-within:border-foreground/40">
             <AmountInput
               ref={amountInputRef}
               id="transaction-amount"
@@ -415,83 +416,82 @@ function TransactionSheetFields({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {(previewUsd !== null || previewKrw !== null) && (
-              <span className="font-semibold text-foreground tabular-nums" aria-live="polite">
-                ≈ {previewUsd !== null ? usd.format(previewUsd) : krw.format(previewKrw ?? 0)}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setRateOpen((current) => !current)}
-              aria-expanded={rateOpen}
-              aria-controls="transaction-rate-editor"
-              className="flex min-h-11 items-center gap-1 rounded-md tabular-nums hover:text-foreground sm:min-h-7"
-            >
-              {rateFetch.state === "loading" && !hasValidRate
-                ? "Fetching rate…"
-                : hasValidRate
-                  ? `1 USD = ₩${groupAmount(exchangeRate)}`
-                  : "Set exchange rate"}
-              <ChevronDown className={cn("size-3.5 transition-transform", rateOpen && "rotate-180")} aria-hidden="true" />
-            </button>
-            {rateFetch.fallback && <span className="text-warning">Fallback rate</span>}
-            {/* Attribution required by the provider's free Open Access terms. */}
-            <a
-              href="https://www.exchangerate-api.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-auto text-[11px] underline-offset-2 hover:underline"
-            >
-              Rates by Exchange Rate API
-            </a>
-          </div>
-
-          {(rateOpen || rateFetch.state === "error") && (
-            <div id="transaction-rate-editor" className="mt-1 rounded-xl border bg-card/60 p-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Label htmlFor="transaction-exchange-rate" className="text-xs text-muted-foreground">
-                  1 USD =
-                </Label>
-                <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-input bg-background px-2 focus-within:ring-2 focus-within:ring-ring sm:h-9 sm:flex-none">
-                  <span className="text-xs text-muted-foreground">₩</span>
-                  <input
-                    id="transaction-exchange-rate"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.01"
-                    value={exchangeRate}
-                    onChange={(event) => setExchangeRate(event.target.value)}
-                    required={currency === "USD"}
-                    aria-label="KRW value of one US dollar"
-                    className="min-w-0 w-full bg-transparent px-1.5 text-base font-medium tabular-nums outline-none sm:w-24 sm:text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  />
-                </div>
+          {currency === "USD" && (
+            <div className="mt-2 space-y-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                {previewKrw !== null && (
+                  <span className="money font-semibold text-foreground" aria-live="polite">
+                    ≈ {krw.format(previewKrw)}
+                  </span>
+                )}
                 <button
                   type="button"
-                  onClick={() => void fetchLiveRate()}
-                  disabled={rateFetch.state === "loading"}
-                  aria-label="Refresh USD to KRW exchange rate"
-                  className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-foreground hover:bg-background disabled:opacity-50 sm:min-h-9"
+                  onClick={() => setRateOpen((current) => !current)}
+                  aria-expanded={rateOpen}
+                  aria-controls="transaction-rate-editor"
+                  className="money flex min-h-9 items-center gap-1 rounded-md hover:text-foreground sm:min-h-7"
                 >
-                  <RefreshCw className={cn("size-3.5", rateFetch.state === "loading" && "animate-spin")} aria-hidden="true" />
-                  {rateFetch.state === "loading" ? "Updating" : "Refresh"}
+                  {rateFetch.state === "loading" && !hasValidRate
+                    ? "Fetching rate…"
+                    : hasValidRate
+                      ? `1 USD = ₩${groupAmount(exchangeRate)}`
+                      : "Set exchange rate"}
+                  <ChevronDown className={cn("size-3.5 transition-transform", rateOpen && "rotate-180")} aria-hidden="true" />
                 </button>
+                {rateFetch.fallback && <span className="text-warning">Fallback rate</span>}
+                {/* Attribution required by the provider's free Open Access terms. */}
+                <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] underline-offset-2 hover:underline">
+                  Rates by Exchange Rate API
+                </a>
               </div>
-              {rateFetch.state === "error" && (
-                <p className="mt-2 text-xs text-destructive">Couldn&apos;t fetch a live rate. You can enter the rate manually.</p>
+
+              {(rateOpen || rateFetch.state === "error") && (
+                <div id="transaction-rate-editor" className="rounded-xl bg-secondary/50 p-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Label htmlFor="transaction-exchange-rate" className="text-xs text-muted-foreground">
+                      1 USD =
+                    </Label>
+                    <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-input bg-background px-2 focus-within:ring-2 focus-within:ring-ring sm:h-9 sm:flex-none">
+                      <span className="text-xs text-muted-foreground">₩</span>
+                      <input
+                        id="transaction-exchange-rate"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="0.01"
+                        value={exchangeRate}
+                        onChange={(event) => setExchangeRate(event.target.value)}
+                        required={currency === "USD"}
+                        aria-label="KRW value of one US dollar"
+                        className="money min-w-0 w-full bg-transparent px-1.5 text-base font-medium outline-none sm:w-24 sm:text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void fetchLiveRate()}
+                      disabled={rateFetch.state === "loading"}
+                      aria-label="Refresh USD to KRW exchange rate"
+                      className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-foreground hover:bg-background disabled:opacity-50 sm:min-h-9"
+                    >
+                      <RefreshCw className={cn("size-3.5", rateFetch.state === "loading" && "animate-spin")} aria-hidden="true" />
+                      {rateFetch.state === "loading" ? "Updating" : "Refresh"}
+                    </button>
+                  </div>
+                  {rateFetch.state === "error" && (
+                    <p className="mt-2 text-xs text-destructive">Couldn&apos;t fetch a live rate. You can enter the rate manually.</p>
+                  )}
+                </div>
               )}
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label="Add to amount">
+          <div className="mt-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Add to amount">
             {QUICK_AMOUNTS[currency].map((step) => (
               <button
                 key={step}
                 type="button"
                 onClick={() => addQuickAmount(step)}
-                className="min-h-11 rounded-lg border bg-card px-1 text-xs font-semibold tabular-nums text-foreground transition-colors hover:bg-secondary active:scale-[0.97] sm:min-h-9"
+                className="money min-h-9 shrink-0 rounded-full bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary active:scale-[0.97]"
               >
                 +{currency === "USD" ? "$" : ""}
                 {groupAmount(String(step))}
@@ -500,63 +500,51 @@ function TransactionSheetFields({
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <Label>Category</Label>
-            {(collapsed.hiddenCount > 0 || showAllCategories) && (
+            <p id="transaction-category-label" className="text-sm font-medium leading-none">Category</p>
+            {availableCategories.length > 0 && (
               <button
                 type="button"
-                onClick={() => setShowAllCategories((open) => !open)}
-                aria-expanded={showAllCategories}
-                className="-my-2 min-h-11 rounded-md px-2 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setCategoryPickerOpen(true)}
+                aria-haspopup="dialog"
+                className="-my-2 min-h-11 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {showAllCategories ? "Show fewer" : `Show all ${availableCategories.length}`}
+                All {availableCategories.length}
               </button>
             )}
           </div>
           {availableCategories.length === 0 ? (
             <p className="text-xs text-muted-foreground">No {type} categories yet.</p>
           ) : (
-            <div className="rounded-xl border bg-secondary/20 p-2" role="group" aria-label={`${type} categories`}>
-              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-                {shownCategories.map((category) => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => setCategoryId(category.id)}
-                    aria-pressed={categoryId === category.id}
-                    className={cn(
-                      "flex min-h-12 min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98]",
-                      categoryId === category.id
-                        ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20"
-                        : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    )}
-                  >
-                    <CategoryIcon icon={category.icon} color={category.color} className="size-7 text-sm" />
-                    <span className="min-w-0 flex-1 truncate">{category.name}</span>
-                    {categoryId === category.id && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
-                  </button>
-                ))}
+            <div className="grid grid-cols-2 gap-1.5 xs:grid-cols-3" role="radiogroup" aria-labelledby="transaction-category-label">
+              {shownCategories.map((category) => (
                 <button
+                  key={category.id}
                   type="button"
-                  onClick={() => setCategoryId("")}
-                  aria-pressed={categoryId === ""}
+                  role="radio"
+                  onClick={() => setCategoryId(category.id)}
+                  aria-checked={categoryId === category.id}
                   className={cn(
-                    "flex min-h-12 min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98]",
-                    categoryId === ""
-                      ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20"
-                      : "border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    "flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2 text-left text-[13px] font-medium transition-colors active:scale-[0.98]",
+                    categoryId === category.id
+                      ? "border-brand bg-brand/10 text-foreground ring-1 ring-brand"
+                      : "border-transparent bg-secondary/60 text-foreground/80 hover:bg-secondary hover:text-foreground"
                   )}
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                    <WalletCards className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">No category</span>
-                  {categoryId === "" && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                  <CategoryIcon icon={category.icon} color={category.color} className="size-7 rounded-lg text-sm" />
+                  <span className="min-w-0 flex-1 truncate">{category.name}</span>
                 </button>
-              </div>
+              ))}
             </div>
           )}
+          <CategoryPicker
+            open={categoryPickerOpen}
+            onOpenChange={setCategoryPickerOpen}
+            categories={availableCategories}
+            selectedId={categoryId}
+            onSelect={setCategoryId}
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -577,6 +565,7 @@ function TransactionSheetFields({
             }}
             placeholder="What was this for?"
             autoComplete="off"
+            enterKeyHint="done"
             required
           />
           <DescriptionSuggestions
@@ -588,41 +577,14 @@ function TransactionSheetFields({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="transaction-date">Date</Label>
-              <div className="flex gap-1">
-                {[
-                  { label: "Today", value: localToday() },
-                  { label: "Yesterday", value: localToday(1) },
-                ].map((option) => (
-                  <button
-                    key={option.label}
-                    type="button"
-                    onClick={() => setDate(option.value)}
-                    aria-pressed={date === option.value}
-                    className={cn(
-                      "min-h-9 rounded-full px-2.5 text-xs font-semibold transition-colors sm:min-h-6",
-                      date === option.value
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <Input id="transaction-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="transaction-payment-method">Payment method</Label>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor="transaction-payment-method">Paid with</Label>
             <select
               id="transaction-payment-method"
               value={paymentMethodId}
               onChange={(event) => setPaymentMethodId(event.target.value)}
-              className="flex h-11 min-h-11 w-full min-w-0 rounded-xl border border-input bg-transparent px-3 text-base shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+              className="flex h-11 min-h-11 w-full min-w-0 rounded-xl border border-input bg-transparent px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
             >
               <option value="">None</option>
               {paymentMethods.map((method) => (
@@ -633,52 +595,81 @@ function TransactionSheetFields({
               ))}
             </select>
           </div>
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor="transaction-date">Date</Label>
+            <Input id="transaction-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+          </div>
+        </div>
+        <div className="-mt-3 flex gap-1" role="group" aria-label="Quick dates">
+          {[
+            { label: "Today", value: localToday() },
+            { label: "Yesterday", value: localToday(1) },
+          ].map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => setDate(option.value)}
+              aria-pressed={date === option.value}
+              className={cn(
+                "min-h-9 rounded-full px-3 text-xs font-medium transition-colors",
+                date === option.value ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
 
-        {noteOpen ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="transaction-note">Note (optional)</Label>
-            <Textarea
-              id="transaction-note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              rows={2}
-              autoFocus={note === ""}
-            />
-          </div>
-        ) : (
+        <div className="rounded-xl border">
           <button
             type="button"
-            onClick={() => setNoteOpen(true)}
-            className="flex min-h-11 items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground sm:min-h-8"
+            onClick={() => setMoreOpen((open) => !open)}
+            aria-expanded={moreOpen}
+            aria-controls="transaction-more-details"
+            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Plus className="size-3.5" aria-hidden="true" />
-            Add a note
+            <span>
+              More details
+              <span className="ml-2 text-xs font-normal text-muted-foreground">{note.trim() ? "Note added" : mode === "create" ? "Note, save as template" : "Note"}</span>
+            </span>
+            <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", moreOpen && "rotate-180")} aria-hidden="true" />
           </button>
-        )}
-
-        {mode === "create" && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleSaveAsTemplate}
-              disabled={savingTemplate}
-              className="min-h-11 text-xs font-semibold text-foreground underline-offset-4 hover:underline disabled:opacity-50 sm:min-h-9"
-            >
-              {savingTemplate ? "Saving…" : "Save as template"}
-            </button>
-            {templateMessage && <span className="text-xs text-muted-foreground">{templateMessage}</span>}
-          </div>
-        )}
+          {moreOpen && (
+            <div id="transaction-more-details" className="space-y-3 border-t p-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="transaction-note">Note (optional)</Label>
+                <Textarea id="transaction-note" value={note} onChange={(event) => setNote(event.target.value)} rows={2} />
+              </div>
+              {mode === "create" && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handleSaveAsTemplate}
+                    disabled={savingTemplate}
+                    className="min-h-11 text-xs font-semibold text-foreground underline-offset-4 hover:underline disabled:opacity-50 sm:min-h-9"
+                  >
+                    {savingTemplate ? "Saving…" : "Save as template"}
+                  </button>
+                  {templateMessage && <span className="text-xs text-muted-foreground" role="status">{templateMessage}</span>}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {error && (
-          <p className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
+          <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
             {error}
           </p>
         )}
       </div>
 
       <SheetFooter>
+        {mode === "edit" && onDelete && (
+          <Button type="button" variant="ghost" size="icon" onClick={onDelete} disabled={pending} aria-label="Delete transaction" className="size-11 shrink-0 text-destructive hover:bg-destructive/10 sm:size-11">
+            <Trash2 />
+          </Button>
+        )}
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending} className="min-h-11 flex-1">
           Cancel
         </Button>

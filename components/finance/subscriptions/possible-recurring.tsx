@@ -12,6 +12,9 @@ import type { DetectedSubscription, SubscriptionStatus } from "@/types/finance";
  * counted in the totals. "Mark as subscription" keeps one on the main list;
  * "Ignore" hides it. Ported from H-Space Finance.
  */
+/** Long lists (dozens of irregular merchants) show this many until asked. */
+const PREVIEW_COUNT = 8;
+
 export function PossibleRecurring({
   items,
   savingKey,
@@ -22,6 +25,7 @@ export function PossibleRecurring({
   onStatusChange: (subscription: DetectedSubscription, status: SubscriptionStatus) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   if (items.length === 0) return null;
 
   return (
@@ -41,7 +45,7 @@ export function PossibleRecurring({
         <div id="possible-recurring-list" className="space-y-2">
           <p className="text-xs text-muted-foreground">These repeat, but not on a steady schedule or amount, so they aren&apos;t counted.</p>
           <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
-            {items.map((item) => (
+            {(showAll ? items : items.slice(0, PREVIEW_COUNT)).map((item) => (
               <li key={item.key} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-base font-medium leading-snug">{item.name}</p>
@@ -60,6 +64,11 @@ export function PossibleRecurring({
               </li>
             ))}
           </ul>
+          {!showAll && items.length > PREVIEW_COUNT && (
+            <Button type="button" variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => setShowAll(true)}>
+              Show {items.length - PREVIEW_COUNT} more
+            </Button>
+          )}
         </div>
       )}
     </section>

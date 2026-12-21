@@ -54,7 +54,8 @@ export function CashFlowTrendChart({ data }: { data: DailyFlowPoint[] }) {
             Expense
           </span>
         </div>
-        <p id="cash-flow-trend-summary" className="text-xs text-muted-foreground">
+        {/* The totals card above shows these; kept for screen readers as the chart's summary. */}
+        <p id="cash-flow-trend-summary" className="sr-only">
           {krw.format(totalIncome)} in · {krw.format(totalExpense)} out this month
         </p>
       </div>

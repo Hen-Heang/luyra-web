@@ -87,7 +87,7 @@ export function SavingsGoalCard({
 
       <div className="mt-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="min-w-0 [overflow-wrap:anywhere] font-mono text-lg font-semibold tabular-nums">
+          <p className="min-w-0 [overflow-wrap:anywhere] money text-lg font-semibold tabular-nums">
             {usd.format(goal.currentUsd)}
             <span className="ml-1 text-xs font-medium text-muted-foreground">/ {usd.format(goal.targetUsd)}</span>
           </p>

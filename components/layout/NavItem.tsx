@@ -33,7 +33,7 @@ function ActiveIndicator() {
   return (
     <span
       aria-hidden
-      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary"
+      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand"
     />
   );
 }
@@ -78,7 +78,7 @@ export function NavRow({
       <Icon
         size={iconSize}
         strokeWidth={active ? 2.4 : 2}
-        className={cn("shrink-0", item.color, !active && "opacity-70")}
+        className={cn("shrink-0", !active && "opacity-80")}
       />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {trailing}
@@ -149,7 +149,7 @@ export function NavIconRow({
           )}
         >
           {active && <ActiveIndicator />}
-          <Icon size={20} strokeWidth={active ? 2.4 : 2} className={cn("shrink-0", item.color, !active && "opacity-70")} />
+          <Icon size={20} strokeWidth={active ? 2.4 : 2} className={cn("shrink-0", !active && "opacity-80")} />
           {showLabel && (
             <span className={cn("max-w-full truncate px-1 text-xs leading-none", active && "font-semibold")}>
               {micro}

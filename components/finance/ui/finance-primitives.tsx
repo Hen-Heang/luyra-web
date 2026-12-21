@@ -79,7 +79,7 @@ export function FinanceMetricCard({ label, value, detail, icon: Icon, tone = "ne
         </span>
       </div>
       <div>
-        <p className={cn("[overflow-wrap:anywhere] font-mono font-semibold leading-tight tracking-[-0.035em] tabular-nums", featured ? "text-[clamp(1.75rem,8vw,2.5rem)]" : "text-xl sm:text-2xl", valueStyles.value)} title={value}><AmountText value={value} /></p>
+        <p className={cn("[overflow-wrap:anywhere] money font-semibold leading-tight tracking-tight tabular-nums", featured ? "text-[clamp(1.75rem,8vw,2.5rem)]" : "text-xl sm:text-2xl", valueStyles.value)} title={value}><AmountText value={value} /></p>
         <div className="mt-1.5 text-xs text-muted-foreground sm:mt-2">{detail}</div>
       </div>
     </div>
@@ -89,10 +89,9 @@ export function FinanceMetricCard({ label, value, detail, icon: Icon, tone = "ne
 export function CategoryIcon({ icon, color, className }: { icon: string | null; color: string | null; className?: string }) {
   return (
     <span
-      className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl border text-lg", className)}
+      className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl text-lg", className)}
       style={{
-        backgroundColor: color ? `color-mix(in srgb, ${color} 12%, transparent)` : "var(--secondary)",
-        borderColor: color ? `color-mix(in srgb, ${color} 22%, transparent)` : "var(--border)",
+        backgroundColor: color ? `color-mix(in srgb, ${color} 14%, transparent)` : "var(--secondary)",
         color: color ?? "var(--foreground)",
       }}
       aria-hidden="true"
@@ -131,21 +130,21 @@ export function MonthSelector({ label, onPrevious, onNext, nextDisabled, ariaLab
 }) {
   const buttonSize = size === "sm" ? "size-11 sm:size-9" : "size-11";
   return (
-    <div className="flex min-h-11 items-center rounded-xl border bg-card p-1 shadow-sm" aria-label={ariaLabel}>
+    <div role="group" className="flex min-h-11 items-center rounded-xl bg-secondary/70 p-0.5" aria-label={ariaLabel}>
       <button
         type="button"
         onClick={onPrevious}
-        className={cn("flex items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", buttonSize)}
+        className={cn("flex items-center justify-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", buttonSize)}
         aria-label="Previous month"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
       </button>
-      <span className="min-w-28 whitespace-nowrap px-1 text-center text-sm font-semibold tabular-nums sm:min-w-32 sm:px-2">{label}</span>
+      <span aria-live="polite" className="min-w-28 whitespace-nowrap px-1 text-center text-sm font-semibold tabular-nums sm:min-w-32 sm:px-2">{label}</span>
       <button
         type="button"
         onClick={onNext}
         disabled={nextDisabled}
-        className={cn("flex items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30", buttonSize)}
+        className={cn("flex items-center justify-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30", buttonSize)}
         aria-label="Next month"
       >
         <ChevronRight className="size-4" aria-hidden="true" />
@@ -204,7 +203,7 @@ export function AmountField({ symbol, className, ...props }: React.ComponentProp
       <input
         type="number"
         className={cn(
-          "w-full min-w-0 bg-transparent font-mono text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-[-0.035em] tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+          "w-full min-w-0 bg-transparent money text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-tight tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
           className
         )}
         {...props}

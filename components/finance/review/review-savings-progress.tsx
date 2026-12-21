@@ -28,7 +28,7 @@ export function ReviewSavingsProgressCard({ progress }: { progress: SavingsProgr
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">Saved of combined targets</p>
-          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+          <p className="mt-1 money text-2xl font-semibold tabular-nums">
             {usd.format(progress.totalSavedUsd)}
             <span className="ml-1 text-sm font-medium text-muted-foreground">/ {usd.format(progress.totalTargetUsd)}</span>
           </p>
