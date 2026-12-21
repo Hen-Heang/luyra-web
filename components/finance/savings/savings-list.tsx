@@ -88,8 +88,8 @@ export function SavingsList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-5 text-muted-foreground">Build reserves for the goals that matter.</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-sm text-muted-foreground">Build reserves for the goals that matter.</p>
         <Button size="sm" className="min-h-11" onClick={() => setGoalSheet({ mode: "create" })}>
           <Plus />
           New goal
@@ -118,11 +118,11 @@ export function SavingsList() {
         />
       ) : (
         <>
-          <FinanceSection id="savings-summary" title="Summary" description="Combined progress across every goal.">
+          <section id="savings-summary" aria-label="Savings summary">
             <SavingsSummary goals={goals} />
-          </FinanceSection>
+          </section>
 
-          <FinanceSection id="savings-goals" title="Goals" description="Progress, remaining balance, and target date for each goal.">
+          <FinanceSection id="savings-goals" title="Goals">
             <div className="space-y-3">
               {goals.map((goal) => (
                 <SavingsGoalCard

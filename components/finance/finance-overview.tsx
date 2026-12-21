@@ -132,36 +132,34 @@ function FinancialHealthBucketCard({ health }: { health: FinanceBucketHealth }) 
   const targetLabel = `${health.direction === "maximum" ? "max" : "min"} ${health.targetPercentage}%`;
 
   return (
-    <div className="rounded-2xl border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-finance-chart/10 text-finance-chart">
-            <Icon className="size-4" aria-hidden="true" />
-          </span>
-          <p className="truncate text-sm font-semibold">{meta.label}</p>
+    <li className="flex items-center gap-3 px-3 py-3 sm:px-4">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-finance-chart/12 text-brand-text">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm font-medium">{meta.label}</p>
+          <p className="money shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+            <span className="text-sm font-semibold text-foreground">{pctLabel}</span> / {targetLabel}
+          </p>
         </div>
-        {health.status !== "unavailable" && (
-          <span className={cn("shrink-0 rounded-full border border-current/20 px-2 py-0.5 text-[11px] font-semibold", BUCKET_STATUS_TEXT_CLASS[health.status])}>
-            {status.label}
-          </span>
-        )}
+        <div className="mt-1.5">
+          <FinanceProgress
+            value={bucketProgressValue(health)}
+            label={`${meta.label} is ${pctLabel} of income against a ${targetLabel} guideline`}
+            tone={status.tone}
+          />
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          {health.status !== "unavailable" ? (
+            <span className={cn("font-medium", BUCKET_STATUS_TEXT_CLASS[health.status])}>{status.label}</span>
+          ) : (
+            <span className="text-muted-foreground">No income yet</span>
+          )}
+          <span className="money text-muted-foreground">{krw.format(health.amountKrw)}</span>
+        </div>
       </div>
-
-      <p className="mt-3 money text-2xl font-semibold leading-none tabular-nums">
-        {pctLabel}
-        <span className="ml-1.5 text-xs font-medium text-muted-foreground">/ {targetLabel}</span>
-      </p>
-
-      <div className="mt-3">
-        <FinanceProgress
-          value={bucketProgressValue(health)}
-          label={`${meta.label} is ${pctLabel} of income against a ${targetLabel} guideline`}
-          tone={status.tone}
-        />
-      </div>
-
-      <p className="mt-2 text-xs text-muted-foreground">{krw.format(health.amountKrw)}</p>
-    </div>
+    </li>
   );
 }
 
@@ -205,14 +203,14 @@ export function FinancialHealthSection({ summary }: { summary: FinanceOverviewSu
     <FinanceSection
       id="finance-health"
       title="Financial health"
-      description="Protect essentials, prepare for what's ahead, grow your future, and enjoy the rest."
+      description="Share of income for essentials, lifestyle and future savings."
       action={<OverallStatusPill status={health.overallStatus} />}
     >
-      <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-3">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card" aria-label="Spending guidelines">
         <FinancialHealthBucketCard health={health.essential} />
         <FinancialHealthBucketCard health={health.lifestyle} />
         <FinancialHealthBucketCard health={health.future} />
-      </div>
+      </ul>
 
       {health.unclassifiedKrw > 0 && <UnclassifiedSpendingBanner amountKrw={health.unclassifiedKrw} />}
 
