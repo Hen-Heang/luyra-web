@@ -28,8 +28,8 @@ export function TemplateStrip({
               className={cn(
                 "flex min-h-11 items-center gap-1.5 rounded-full border pl-3 pr-11 text-xs font-semibold transition-colors active:scale-[0.98] sm:min-h-9 sm:pr-9",
                 template.type === "expense"
-                  ? "border-destructive/25 bg-destructive/10 text-destructive"
-                  : "border-success/25 bg-success/10 text-success"
+                  ? "border-transparent bg-secondary/70 text-foreground"
+                  : "border-transparent bg-brand/10 text-brand-text"
               )}
             >
               <span aria-hidden="true">{template.categoryIcon ?? (template.type === "expense" ? "💸" : "💰")}</span>

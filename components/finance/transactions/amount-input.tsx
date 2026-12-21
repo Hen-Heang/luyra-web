@@ -74,7 +74,7 @@ export function AmountInput({
       <span
         className={cn(
           "shrink-0 text-2xl font-semibold sm:text-3xl",
-          tone === "expense" ? "text-destructive/70" : "text-success/80"
+          tone === "expense" ? "text-muted-foreground" : "text-income"
         )}
         aria-hidden="true"
       >
