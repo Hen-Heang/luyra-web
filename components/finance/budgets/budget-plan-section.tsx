@@ -12,7 +12,8 @@ import type { NextMonthBudgetPlan } from "@/types/finance";
 
 /**
  * Next-month planning on the Budget screen: the suggested budgets for this
- * month, built from last month's review (the same plan Monthly review shows).
+ * month, built from last month's review. Budget is the one place to plan; Monthly
+ * review stays historical.
  * Shown only when viewing the current month and a plan exists; nothing
  * changes until the user selects budgets and confirms. Any failure hides the
  * section — the budget list stays usable. Collapsed to one line until opened,
@@ -48,7 +49,7 @@ export function BudgetPlanSection() {
 /**
  * A plan collapsed to one line (month, suggestion count, projected savings
  * rate). Its content, including the Apply confirmation, renders only when
- * opened. Shared by Budget and Monthly review.
+ * opened.
  */
 export function PlanDisclosure({ id, plan, children }: { id: string; plan: NextMonthBudgetPlan; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);

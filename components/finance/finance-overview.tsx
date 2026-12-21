@@ -42,7 +42,6 @@ import { cn } from "@/lib/utils";
 import type {
   BudgetPerformance,
   BudgetHealth,
-  CategoryAmount,
   DailyBudgetGuide,
   FinanceBucketHealth,
   FinancialHealthSummary,
@@ -431,33 +430,6 @@ function RecentActivity({ transactions }: { transactions: Transaction[] }) {
   );
 }
 
-/**
- * Section 4: a single fact already computed for this month (the largest
- * expense category), with the way to the detailed charts in Reports.
- */
-function TopSpendingInsight({ categories, totalExpense }: { categories: CategoryAmount[]; totalExpense: number }) {
-  const top = categories[0];
-  if (!top || totalExpense <= 0) return null;
-  const share = Math.round((top.amountKrw / totalExpense) * 100);
-  return (
-    <Link
-      href="/finance/analytics"
-      className="flex items-center gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <CategoryIcon icon={top.categoryIcon} color={top.categoryColor} className="size-9 text-base" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs text-muted-foreground">Largest expense</span>
-        <span className="block truncate text-sm font-medium">
-          {top.categoryName} · <span className="money">{share}%</span> of spending
-        </span>
-      </span>
-      <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground">
-        Reports <ChevronRight className="size-3.5" aria-hidden="true" />
-      </span>
-    </Link>
-  );
-}
-
 function overviewErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return "Your session has expired. Sign in again to load your Finance overview.";
@@ -472,7 +444,8 @@ function overviewErrorMessage(error: unknown): string {
 
 /**
  * Home. Answers four questions in order: net cash flow, income vs expenses,
- * budget left, and what was spent recently. Detailed charts live in Reports.
+ * budget left, and what was spent recently. Category breakdowns (including
+ * the largest expense) and charts live in Reports.
  * `greeting` is the server-rendered identity strip, placed beside the month
  * selector so the page has one header row.
  */
@@ -547,10 +520,7 @@ export function FinanceOverview({
               />
             </div>
           ) : (
-            <>
-              <RecentActivity transactions={summary.recentTransactions} />
-              <TopSpendingInsight categories={summary.categories} totalExpense={summary.totals.totalExpenseKrw} />
-            </>
+            <RecentActivity transactions={summary.recentTransactions} />
           )}
         </div>
       )}

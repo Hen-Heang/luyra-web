@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Loader2, RefreshCw, Save, Search, Trash2, WalletCards } from "lucide-react";
+import { ChevronDown, Loader2, RefreshCw, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CategoryIcon } from "@/components/finance/ui/finance-primitives";
 import { TemplateStrip } from "@/components/finance/transactions/template-strip";
 import { AmountInput } from "@/components/finance/transactions/amount-input";
+import { CategoryPicker } from "@/components/finance/transactions/category-picker";
 import { DescriptionSuggestions } from "@/components/finance/transactions/description-suggestions";
 import type { DescriptionSuggestion } from "@/lib/api/finance";
 import { QUICK_AMOUNTS, groupAmount, sanitizeAmount } from "@/lib/finance/amount-entry";
@@ -138,8 +139,7 @@ function TransactionSheetFields({
     fallback: cachedRate?.fallback ?? false,
   });
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? "");
-  const [showAllCategories, setShowAllCategories] = useState(false);
-  const [categoryQuery, setCategoryQuery] = useState("");
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [description, setDescription] = useState(transaction?.description ?? "");
   // Opens on typing, closes on pick or Escape — so suggestions don't show for
   // a pre-filled edit until the user actually changes the text.
@@ -180,10 +180,9 @@ function TransactionSheetFields({
     categories.filter((category) => category.type === type || category.type === "both"),
     entryHints?.recentCategoryIds[type] ?? []
   );
-  // Collapsed, the picker shows the usual few; "Show all" expands it in place.
-  // (It used to be a capped box that scrolled inside the scrolling sheet.)
-  const collapsed = collapsedCategories(availableCategories, categoryId);
-  const shownCategories = showAllCategories ? availableCategories : collapsed.visible;
+  // Inline, the usual six (plus the selected one); "All" opens a searchable
+  // picker over the sheet, so the form never grows to the full list.
+  const shownCategories = collapsedCategories(availableCategories, categoryId).visible;
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -507,64 +506,16 @@ function TransactionSheetFields({
             {availableCategories.length > 0 && (
               <button
                 type="button"
-                onClick={() => {
-                  setShowAllCategories((open) => !open);
-                  setCategoryQuery("");
-                }}
-                aria-expanded={showAllCategories}
-                aria-controls="transaction-category-all"
+                onClick={() => setCategoryPickerOpen(true)}
+                aria-haspopup="dialog"
                 className="-my-2 min-h-11 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {showAllCategories ? "Done" : `All ${availableCategories.length}`}
+                All {availableCategories.length}
               </button>
             )}
           </div>
           {availableCategories.length === 0 ? (
             <p className="text-xs text-muted-foreground">No {type} categories yet.</p>
-          ) : showAllCategories ? (
-            <div id="transaction-category-all" className="space-y-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input
-                  type="search"
-                  value={categoryQuery}
-                  onChange={(event) => setCategoryQuery(event.target.value)}
-                  placeholder="Search categories"
-                  aria-label="Search categories"
-                  className="pl-9"
-                  autoComplete="off"
-                />
-              </div>
-              <ul className="divide-y divide-border rounded-xl border" role="radiogroup" aria-labelledby="transaction-category-label">
-                {[null, ...availableCategories]
-                  .filter((category) => !categoryQuery.trim() || (category?.name ?? "No category").toLowerCase().includes(categoryQuery.trim().toLowerCase()))
-                  .map((category) => {
-                    const selected = (category?.id ?? "") === categoryId;
-                    return (
-                      <li key={category?.id ?? "none"}>
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          onClick={() => {
-                            setCategoryId(category?.id ?? "");
-                            setShowAllCategories(false);
-                          }}
-                          className="flex min-h-12 w-full items-center gap-3 px-3 text-left text-sm transition-colors hover:bg-secondary/50"
-                        >
-                          {category ? (
-                            <CategoryIcon icon={category.icon} color={category.color} className="size-8 text-sm" />
-                          ) : (
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-secondary"><WalletCards className="size-3.5" aria-hidden="true" /></span>
-                          )}
-                          <span className="min-w-0 flex-1 truncate font-medium">{category?.name ?? "No category"}</span>
-                          {selected && <Check className="size-4 shrink-0 text-brand-text" aria-hidden="true" />}
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
           ) : (
             <div className="grid grid-cols-2 gap-1.5 xs:grid-cols-3" role="radiogroup" aria-labelledby="transaction-category-label">
               {shownCategories.map((category) => (
@@ -587,6 +538,13 @@ function TransactionSheetFields({
               ))}
             </div>
           )}
+          <CategoryPicker
+            open={categoryPickerOpen}
+            onOpenChange={setCategoryPickerOpen}
+            categories={availableCategories}
+            selectedId={categoryId}
+            onSelect={setCategoryId}
+          />
         </div>
 
         <div className="space-y-1.5">

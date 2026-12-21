@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { WalletCards } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CategoryDonut } from "@/components/finance/analytics/category-donut";
 import { CategoryIcon, FinanceEmptyState, FinanceProgress } from "@/components/finance/ui/finance-primitives";
 import { krw } from "@/lib/finance-format";
 import type { CategoryAmount } from "@/types/finance";
 
-/** Rows shown before "Show all"; the donut always covers every category. */
+/** Rows shown before "Show all". Each row carries its amount and share, so
+ * the card no longer repeats them in a donut legend above. */
 const PREVIEW_COUNT = 5;
 
 export function CategoryDistribution({ categories }: { categories: CategoryAmount[] }) {
@@ -27,9 +27,6 @@ export function CategoryDistribution({ categories }: { categories: CategoryAmoun
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="border-b border-border p-4">
-        <CategoryDonut categories={categories} />
-      </div>
       <div className="divide-y divide-border">
         {(showAll ? categories : categories.slice(0, PREVIEW_COUNT)).map((category) => {
           const share = total > 0 ? (category.amountKrw / total) * 100 : 0;

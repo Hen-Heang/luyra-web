@@ -100,6 +100,44 @@ Same method. Trends (analytics) and Monthly review at 320–1440 and 430 px.
 The Transactions and Reports screens have now all been checked, so the
 "not in the browser check" line below is gone.
 
+## Final UX simplification pass (2026-12-21)
+
+Method: a production build (`next build` + `next start`) rendering the real
+app shell against **synthetic fixtures** answered in the browser; Supabase
+env vars were placeholders pointing at an unused local port, so nothing
+could reach a real project. Playwright (Chromium) at 430×932, 768×1024 and
+1440×900, light and dark, before and after the change.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Recent activity top (phone / tablet / desktop) | 661 / 696 / 441 px | 661 / 696 / 441 px (already first after summary and budget) |
+| Home page height (phone) | 1183 px | 1097 px |
+| Settings content height (phone) | 764 px, 8 rows | 701 px, 7 rows |
+| Visible "Add transaction" buttons | 1 on every screen | 1 on every screen |
+| Horizontal overflow | 0 of 54 screen/size/theme combinations | 0 of 54; also 0 at 320 px on Home, Trends, Review, Settings |
+| Add sheet body when all categories open (phone) | grows 735 → 1625 px | stays 735 px (picker is its own sheet) |
+| Quick entry, frequent category | 5 interactions | 5 interactions |
+| Quick entry, category outside the first six | 7 interactions | 7 interactions |
+| Trends page height (phone) | 2211 px | 1869 px |
+| Monthly review height (phone) | 2159 px | 2073 px |
+
+Changes: Home no longer repeats Trends' largest-category fact; Settings no
+longer has a Reports panel (the weekly/monthly digests open from Monthly
+review → "Print or send", and the old `#settings-reports` link redirects
+there); Monthly review no longer shows next month's plan (Budget does);
+the Add sheet keeps six categories inline and "All N" opens a searchable
+picker; Trends shows each share once (donut legends removed).
+
+Functional checks (60/60 passed at the three sizes): picker search, no-match
+message, Enter picks the first match, Escape closes only the picker, focus
+returns to "All", "No category" clears the choice, search focused on tablet
+and up but not on phones (keyboard); "Print or send" opens on the reviewed
+month and the weekly summary is still reachable.
+
+Not covered: the `#settings-reports` redirect was only seen leaving the
+preview for the sign-in gated route; the phone keyboard over the picker
+needs a real device.
+
 ## Not tested here (manual or later)
 
 - Component rendering (no React Testing Library in the project).

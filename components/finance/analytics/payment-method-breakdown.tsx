@@ -1,7 +1,6 @@
 "use client";
 
 import { CreditCard } from "lucide-react";
-import { PaymentMethodDonut } from "@/components/finance/analytics/payment-method-donut";
 import { FinanceEmptyState, FinanceProgress } from "@/components/finance/ui/finance-primitives";
 import { krw } from "@/lib/finance-format";
 import { hashSeriesColor } from "@/lib/finance-chart-colors";
@@ -31,9 +30,6 @@ export function PaymentMethodBreakdown({ paymentMethods }: { paymentMethods: Pay
 
   return (
     <div className="space-y-3 rounded-2xl border bg-card p-4">
-      <div className="border-b border-border pb-4">
-        <PaymentMethodDonut paymentMethods={paymentMethods} />
-      </div>
 
       {visible.map((method) => {
         const share = total > 0 ? (method.amountKrw / total) * 100 : 0;
@@ -45,7 +41,10 @@ export function PaymentMethodBreakdown({ paymentMethods }: { paymentMethods: Pay
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
                 <span className="truncate">{method.paymentMethodName}</span>
               </span>
-              <span className="money shrink-0 whitespace-nowrap text-sm font-medium tabular-nums">{krw.format(method.amountKrw)}</span>
+              <span className="money shrink-0 whitespace-nowrap text-sm font-medium tabular-nums">
+                {krw.format(method.amountKrw)}{" "}
+                <span className="ml-1 text-xs font-normal text-muted-foreground">{share.toFixed(0)}%</span>
+              </span>
             </div>
             <div className="mt-1.5">
               <FinanceProgress value={share} label={`${method.paymentMethodName} is ${share.toFixed(0)}% of expenses`} color={color} />

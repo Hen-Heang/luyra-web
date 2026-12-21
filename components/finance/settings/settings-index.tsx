@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CreditCard, FileDown, FileText, Gauge, Palette, ShieldCheck, Tags } from "lucide-react";
+import { Bell, CreditCard, FileDown, Gauge, Palette, ShieldCheck, Tags } from "lucide-react";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BudgetPreferencesSheet } from "@/components/finance/budgets/budget-preferences-sheet";
-import { FinanceReportsSection } from "@/components/finance/settings/finance-reports-section";
 import { SettingsGroup, SettingsRow } from "@/components/finance/settings/settings-row";
 import { krw } from "@/lib/finance-format";
 import { toMoneyRule } from "@/lib/finance/financial-health";
 import { useCategories, usePaymentMethods, usePreferences } from "@/lib/query/finance-queries";
 import type { FinancePreferences } from "@/types/finance";
 
-type Panel = "budget" | "reports" | "export" | null;
+type Panel = "budget" | "export" | null;
 
 // The long Settings page used to be one scroll of anchored sections. Old
 // links to those anchors still work: each now opens the screen or panel
@@ -25,12 +24,13 @@ const HASH_ROUTES: Record<string, string> = {
   "#settings-push-notifications": "/finance/settings/notifications#settings-push-notifications",
   "#settings-email-reports": "/finance/settings/notifications#settings-email-reports",
   "#settings-reviews": "/finance/settings/notifications#settings-reviews",
+  // Printing and sending digests moved to Reports → Monthly review.
+  "#settings-reports": "/finance/review#reports",
 };
 const HASH_PANELS: Record<string, Panel> = {
   "#settings-goals": "budget",
   "#settings-money-rule": "budget",
   "#settings-budget-controls": "budget",
-  "#settings-reports": "reports",
   "#settings-export": "export",
 };
 
@@ -96,7 +96,6 @@ export function SettingsIndex() {
       </SettingsGroup>
 
       <SettingsGroup title="Data">
-        <SettingsRow id="settings-reports" icon={FileText} title="Reports" value="Weekly and monthly digests to print or send" onClick={() => setPanel("reports")} />
         <SettingsRow id="settings-export" icon={FileDown} title="Export" value="CSV or JSON of every transaction" onClick={() => setPanel("export")} />
       </SettingsGroup>
 
@@ -105,10 +104,6 @@ export function SettingsIndex() {
       </SettingsGroup>
 
       <BudgetPreferencesSheet open={panel === "budget"} onOpenChange={close} />
-
-      <ResponsiveSheet open={panel === "reports"} onOpenChange={close} title="Reports" description="Print a digest or send it to Telegram or email." size="full">
-        {panel === "reports" && <FinanceReportsSection />}
-      </ResponsiveSheet>
 
       <ResponsiveSheet open={panel === "export"} onOpenChange={close} title="Export" description="Your full transaction history.">
         <div className="grid gap-2">
@@ -122,7 +117,7 @@ export function SettingsIndex() {
             <span className="flex-1">Download JSON</span>
             <span className="text-xs text-muted-foreground">Backups and tools</span>
           </a>
-          <p className="pt-1 text-xs text-muted-foreground">For a printable report, open Reports and choose Print.</p>
+          <p className="pt-1 text-xs text-muted-foreground">For a printable report, open Reports → Monthly review and choose Print or send.</p>
         </div>
       </ResponsiveSheet>
     </div>
